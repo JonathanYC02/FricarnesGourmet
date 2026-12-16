@@ -283,12 +283,26 @@ body {
     line-height: 1;
   }
 }
-@keyframes floatLogo {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+
+/* Forzar modo claro en Samsung/Chrome Auto Dark Mode */
+html, body {
+  color-scheme: light only;
+}
+
+.book-page {
+  forced-color-adjust: none;
+  -webkit-forced-color-adjust: none;
+}
+
+/* Fondo crema forzado aunque el móvil intente invertir */
+.book-page.bg-\[\#EAE2D6\],
+.book-page[class*="bg-[#EAE2D6]"] {
+  background-color: #EAE2D6 !important;
+  color: #4A1215 !important;
+}
+
+/* Precios nunca se parten */
+.price-nowrap {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

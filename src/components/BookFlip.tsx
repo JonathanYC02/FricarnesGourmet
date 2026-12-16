@@ -262,7 +262,10 @@ export default function BookFlip() {
   }, []);
 
   return (
-    <div className="relative flex w-full flex-col items-center gap-3 px-2">
+    <div
+      className="relative flex w-full flex-col items-center gap-3 px-2"
+      style={{ colorScheme: "light only" }}
+    >
       <div className="flex items-center justify-center gap-3 rounded-full border border-[#C9A227]/30 bg-black/60 px-5 py-1.5 text-xs text-white/90 shadow-2xl backdrop-blur-xl">
         <button
           type="button"
@@ -333,6 +336,7 @@ export default function BookFlip() {
             navigatePage(isLeftSide ? "previous" : "next", pageFlip);
           }}
         >
+          {/* PORTADA IZQUIERDA */}
           <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/30 bg-[#4A1215] p-8 text-[#EAE2D6]">
             <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/50" />
             <div className="relative z-10 my-auto text-center">
@@ -352,12 +356,15 @@ export default function BookFlip() {
             </div>
           </div>
 
+          {/* PORTADA DERECHA (imagen) */}
           <div className="book-page relative h-full w-full overflow-hidden border-0 bg-[#4A1215] p-0">
             <img
               src={publicAsset("/marca/portada-hoja-2.png")}
               alt="Portada navideña FriCarnes Gourmet con pedidos por WhatsApp, redes sociales y ubicación en Google Maps"
               className="absolute inset-0 h-full w-full object-contain"
               draggable={false}
+              loading="eager"
+              decoding="async"
             />
 
             <a
@@ -627,7 +634,7 @@ export default function BookFlip() {
                       <span className="text-[9px] font-bold text-[#4A1215]/75 uppercase">
                         {product.peso}
                       </span>
-                      <span className="font-display text-lg font-bold text-[#4A1215]">
+                      <span className="whitespace-nowrap font-display text-lg font-bold text-[#4A1215]">
                         {product.precio}
                       </span>
                     </div>
@@ -637,6 +644,7 @@ export default function BookFlip() {
             </div>
           </div>
 
+          {/* HOJA SALSAS - corregida para que $10 no se parta */}
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
               <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
@@ -664,13 +672,13 @@ export default function BookFlip() {
               {salsas.map((product) => (
                 <div
                   key={product.id}
-                  className="rounded-lg border border-[#C9A227]/50 bg-[#F5EFE6] p-2"
+                  className="min-w-0 rounded-lg border border-[#C9A227]/50 bg-[#F5EFE6] p-2"
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-sm font-bold leading-tight text-[#4A1215]">
+                  <div className="flex items-baseline justify-between gap-1">
+                    <h3 className="min-w-0 font-display text-[12px] font-bold leading-tight text-[#4A1215] sm:text-sm">
                       {product.nombre}
                     </h3>
-                    <span className="font-display text-lg font-bold text-[#C9A227]">
+                    <span className="shrink-0 whitespace-nowrap font-display text-[15px] font-bold text-[#C9A227] sm:text-lg">
                       {product.precio}
                     </span>
                   </div>
@@ -738,31 +746,28 @@ export default function BookFlip() {
             </div>
           </div>
 
-          {/* HOJA UBICACIÓN / REDES */}
-          <div className="book-page relative flex h-full w-full flex-col gap-2 overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-3 text-[#4A1215] sm:p-4">
+          {/* HOJA UBICACIÓN / REDES - ahora todo cabe en móvil */}
+          <div className="book-page relative flex h-full w-full flex-col gap-1.5 overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-2.5 text-[#4A1215] sm:p-4">
             <div className="pointer-events-none absolute inset-2 border border-[#4A1215]/15" />
 
             <div className="relative z-10 shrink-0">
-              <span className="text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase sm:text-[10px]">
+              <span className="text-[8px] font-bold tracking-[0.25em] text-[#C9A227] uppercase sm:text-[10px]">
                 Visítanos y síguenos
               </span>
-              <h2 className="mt-0.5 font-display text-xl leading-none text-[#4A1215] sm:text-2xl">
+              <h2 className="mt-0.5 font-display text-lg leading-none text-[#4A1215] sm:text-2xl">
                 Estamos cerca de ti
               </h2>
             </div>
 
-            {/* CROQUIS / MAPA */}
             <div className="relative z-10 shrink-0 overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6] shadow-md">
               <div className="flex items-center justify-between bg-[#4A1215] px-3 pt-1 pb-1 text-[#EAE2D6]">
-                <span className="text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase sm:text-[9px]">
+                <span className="text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
                   Croquis de ubicación
                 </span>
-                <span className="text-[8px] font-semibold sm:text-[9px]">
-                  Guayaquil · Ecuador
-                </span>
+                <span className="text-[8px] font-semibold">Guayaquil · Ecuador</span>
               </div>
 
-              <div className="relative h-40 w-full sm:h-44">
+              <div className="relative h-32 w-full sm:h-44">
                 <iframe
                   src={contacto.mapsEmbed}
                   title="Ubicación FriCarnes Gourmet"
@@ -787,8 +792,7 @@ export default function BookFlip() {
               </div>
             </div>
 
-            {/* FOTO DEL LOCAL */}
-            <div className="relative z-10 grid shrink-0 grid-cols-[35%_1fr] items-center gap-2 rounded-lg border border-[#C9A227]/40 bg-[#F5EFE6] p-1.5">
+            <div className="relative z-10 grid shrink-0 grid-cols-[30%_1fr] items-center gap-2 rounded-lg border border-[#C9A227]/40 bg-[#F5EFE6] p-1.5">
               <div className="aspect-[4/3] overflow-hidden rounded-md border border-[#4A1215]/20">
                 <img
                   src={publicAsset("/marca/foto-local.jpg")}
@@ -801,13 +805,12 @@ export default function BookFlip() {
                 <p className="text-[8px] font-bold tracking-[0.18em] text-[#C9A227] uppercase">
                   Cómo encontrarnos
                 </p>
-                <p className="mt-0.5 text-[9px] leading-tight font-semibold text-[#4A1215]">
+                <p className="mt-0.5 text-[8.5px] leading-tight font-semibold text-[#4A1215]">
                   {contacto.direccion}
                 </p>
               </div>
             </div>
 
-            {/* HORARIOS */}
             <div className="relative z-10 shrink-0 rounded-lg border border-[#4A1215]/15 bg-[#4A1215]/5 px-2.5 py-1">
               <p className="mb-0.5 text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
                 Horario de atención
@@ -816,49 +819,46 @@ export default function BookFlip() {
                 {contacto.horarios.map((horario) => (
                   <div
                     key={horario.dia}
-                    className="flex items-center justify-between gap-2 text-[9px] text-[#4A1215]"
+                    className="flex items-center justify-between gap-2 text-[8.5px] text-[#4A1215]"
                   >
                     <span className="font-semibold">{horario.dia}</span>
-                    <span className="text-right text-[#4A1215]/80">
-                      {horario.hora}
-                    </span>
+                    <span className="text-right text-[#4A1215]/80">{horario.hora}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* REDES SOCIALES compactas */}
             <div className="relative z-10 mt-auto shrink-0">
               <p className="mb-1 text-center text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
                 Síguenos en redes
               </p>
-              <div className="mx-auto grid max-w-[190px] grid-cols-3 gap-2">
+              <div className="mx-auto grid max-w-[150px] grid-cols-3 gap-2">
                 <a
                   href={contacto.redes.instagram}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
-                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow transition hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow"
                 >
-                  <InstagramIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <InstagramIcon className="h-4 w-4" />
                 </a>
                 <a
                   href={contacto.redes.facebook}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Facebook"
-                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow transition hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow"
                 >
-                  <FacebookIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <FacebookIcon className="h-4 w-4" />
                 </a>
                 <a
                   href={contacto.redes.tiktok}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="TikTok"
-                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow transition hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow"
                 >
-                  <TikTokIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <TikTokIcon className="h-4 w-4" />
                 </a>
               </div>
             </div>

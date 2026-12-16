@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { publicAsset } from "../publicAsset";
 
+const CRITICAL_IMAGES = [
+  "/marca/logo-original.jpg",
+  "/marca/portada-hoja-2.png",
+  "/marca/foto-local.jpg",
+  "/productos/lomo-cerdo-crudo.jpg",
+  "/productos/lomo-cerdo-cocido.jpg",
+];
+
 export default function Preloader({ onReady }: { onReady: () => void }) {
   const [progress, setProgress] = useState(0);
 
@@ -17,15 +25,14 @@ export default function Preloader({ onReady }: { onReady: () => void }) {
       }, 350);
     };
 
-    // 1) Progreso visual siempre sube hasta 90 en ~1s
     const progressInterval = window.setInterval(() => {
       setProgress((p) => (p < 90 ? p + Math.random() * 10 : p));
     }, 150);
 
-    // 2) Espera imágenes con timeout por imagen (no bloquea si falla)
-    const waitImage = (img: HTMLImageElement) =>
+    // Precarga explícita de imágenes críticas con new Image()
+    const preloadImage = (src: string) =>
       new Promise<void>((resolve) => {
-        if (img.complete) return resolve();
+        const img = new Image();
         let done = false;
         const finishImg = () => {
           if (done) return;
@@ -33,53 +40,48 @@ export default function Preloader({ onReady }: { onReady: () => void }) {
           window.clearTimeout(timer);
           resolve();
         };
-        const timer = window.setTimeout(finishImg, 1200);
-        img.addEventListener("load", finishImg, { once: true });
-        img.addEventListener("error", finishImg, { once: true });
+        const timer = window.setTimeout(finishImg, 2500);
+        img.onload = finishImg;
+        img.onerror = finishImg;
+        img.src = publicAsset(src);
       });
 
-    // 3) Espera videos con timeout corto (no bloquea si falla)
-    const waitVideo = (video: HTMLVideoElement) =>
+    // Espera a las imágenes críticas + las del DOM actual
+    const waitDomImage = (img: HTMLImageElement) =>
       new Promise<void>((resolve) => {
-        if (video.readyState >= 2) return resolve();
+        if (img.complete && img.naturalWidth > 0) return resolve();
         let done = false;
-        const finishVid = () => {
+        const finishImg = () => {
           if (done) return;
           done = true;
           window.clearTimeout(timer);
           resolve();
         };
-        const timer = window.setTimeout(finishVid, 1200);
-        video.addEventListener("loadeddata", finishVid, { once: true });
-        video.addEventListener("error", finishVid, { once: true });
+        const timer = window.setTimeout(finishImg, 1500);
+        img.addEventListener("load", finishImg, { once: true });
+        img.addEventListener("error", finishImg, { once: true });
       });
 
     const run = async () => {
-      // Espera 1 frame para que el DOM del libro esté montado
       await new Promise((r) => window.setTimeout(r, 100));
 
-      const images = Array.from(document.images);
-      const videos = Array.from(document.querySelectorAll("video"));
+      const criticalPromises = CRITICAL_IMAGES.map(preloadImage);
+      const domImages = Array.from(document.images).map(waitDomImage);
 
-      // Tope global de seguridad: si tarda más de 3.5s, corta igual
       const globalTimeout = new Promise<void>((resolve) =>
-        window.setTimeout(resolve, 3500)
+        window.setTimeout(resolve, 5000)
       );
 
       await Promise.race([
-        Promise.all([
-          ...images.map(waitImage),
-          ...videos.map(waitVideo),
-        ]),
+        Promise.all([...criticalPromises, ...domImages]),
         globalTimeout,
       ]);
 
       window.clearInterval(progressInterval);
       if (!mounted) return;
 
-      // Deja ver el 100% un instante
       setProgress(100);
-      window.setTimeout(finish, 250);
+      window.setTimeout(finish, 300);
     };
 
     run();
