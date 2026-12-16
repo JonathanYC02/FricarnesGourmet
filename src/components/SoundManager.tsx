@@ -7,23 +7,47 @@ export default function SoundManager() {
     intro.loop = true;
     intro.volume = 0.1;
     intro.playbackRate = 0.75;
+    intro.preload = "auto";
 
-    const playIntro = () => void intro.play().catch(() => {});
+    let unlocked = false;
 
-    playIntro();
-
-    const activateOnInteraction = () => {
-      playIntro();
-      window.removeEventListener("pointerdown", activateOnInteraction);
-      window.removeEventListener("keydown", activateOnInteraction);
+    const tryPlay = () => {
+      if (unlocked) return;
+      const promise = intro.play();
+      if (promise) {
+        promise
+          .then(() => {
+            unlocked = true;
+            cleanup();
+          })
+          .catch(() => {
+            // El navegador bloqueó el autoplay; esperamos interacción.
+          });
+      }
     };
 
-    window.addEventListener("pointerdown", activateOnInteraction);
-    window.addEventListener("keydown", activateOnInteraction);
+    const cleanup = () => {
+      window.removeEventListener("pointerdown", tryPlay);
+      window.removeEventListener("touchstart", tryPlay);
+      window.removeEventListener("click", tryPlay);
+      window.removeEventListener("keydown", tryPlay);
+      window.removeEventListener("scroll", tryPlay, true);
+      window.removeEventListener("wheel", tryPlay);
+    };
+
+    // 1) Intento inmediato (algunos navegadores/Android lo permiten)
+    tryPlay();
+
+    // 2) Reintento en el primer gesto real del usuario
+    window.addEventListener("pointerdown", tryPlay, { passive: true });
+    window.addEventListener("touchstart", tryPlay, { passive: true });
+    window.addEventListener("click", tryPlay, { passive: true });
+    window.addEventListener("keydown", tryPlay);
+    window.addEventListener("scroll", tryPlay, { passive: true, capture: true });
+    window.addEventListener("wheel", tryPlay, { passive: true });
 
     return () => {
-      window.removeEventListener("pointerdown", activateOnInteraction);
-      window.removeEventListener("keydown", activateOnInteraction);
+      cleanup();
       intro.pause();
       intro.src = "";
     };

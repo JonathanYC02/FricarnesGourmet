@@ -1,6 +1,8 @@
-type IconProps = { className?: string };
+type IconProps = {
+  className?: string;
+};
 
-export function InstagramIcon({ className = "h-6 w-6" }: IconProps) {
+export function InstagramIcon({ className = "h-5 w-5 sm:h-6 sm:w-6" }: IconProps) {
   return (
     <svg
       aria-hidden="true"
@@ -19,7 +21,7 @@ export function InstagramIcon({ className = "h-6 w-6" }: IconProps) {
   );
 }
 
-export function FacebookIcon({ className = "h-6 w-6" }: IconProps) {
+export function FacebookIcon({ className = "h-5 w-5 sm:h-6 sm:w-6" }: IconProps) {
   return (
     <svg
       aria-hidden="true"
@@ -32,7 +34,7 @@ export function FacebookIcon({ className = "h-6 w-6" }: IconProps) {
   );
 }
 
-export function TikTokIcon({ className = "h-6 w-6" }: IconProps) {
+export function TikTokIcon({ className = "h-5 w-5 sm:h-6 sm:w-6" }: IconProps) {
   return (
     <svg
       aria-hidden="true"

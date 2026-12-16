@@ -21,14 +21,17 @@ body {
   font-family: var(--font-body);
   background-color: #2b0d0e;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 .book-page {
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.08);
   border-radius: 2px;
   container-type: inline-size;
+  overflow-wrap: anywhere;
 }
 
+/* Scroll interno elegante para bloques de texto si se necesita */
 .product-card__copy {
   scrollbar-color: rgba(74, 18, 21, 0.4) transparent;
   scrollbar-width: thin;
@@ -47,6 +50,22 @@ body {
   background: rgba(74, 18, 21, 0.4);
 }
 
+/* Asegurar que las imágenes y videos siempre cubran su contenedor y predominen */
+.book-page img,
+.book-page video {
+  object-fit: cover;
+  max-width: 100%;
+}
+
+/* Precios: nunca deben partirse en dos líneas ni salirse de la tarjeta */
+.book-page .font-display.whitespace-nowrap,
+.book-page [class*="whitespace-nowrap"] {
+  white-space: nowrap;
+}
+
+/* =========================================================
+   RESPONSIVE POR ANCHO DE PÁGINA (container query)
+   ========================================================= */
 @container (max-width: 340px) {
   .product-card__details {
     max-height: none;
@@ -76,8 +95,67 @@ body {
     font-size: 0.4375rem;
     letter-spacing: 0.04em;
   }
+
+  /* En páginas muy estrechas, achicar un poco títulos generales sin tocar precios */
+  .book-page h1 {
+    font-size: 1.25rem !important;
+    line-height: 1.15 !important;
+  }
+  .book-page h2 {
+    font-size: 1.05rem !important;
+    line-height: 1.15 !important;
+  }
+  .book-page h3 {
+    font-size: 0.85rem !important;
+    line-height: 1.15 !important;
+  }
+  .book-page p {
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
+  }
 }
 
+/* =========================================================
+   RESPONSIVE GLOBAL PARA CELULARES PEQUEÑOS Y MEDIANOS
+   ========================================================= */
+@media (max-width: 420px) {
+  .book-page {
+    padding: 0.65rem !important;
+  }
+
+  .book-page img {
+    /* Asegura que las fotos de producto nunca se aplasten */
+    min-height: 90px;
+  }
+
+  .book-page iframe {
+    min-height: 180px;
+  }
+
+  /* Ajustar los iconos sociales para que no empujen el layout */
+  .book-page a[aria-label="Instagram"],
+  .book-page a[aria-label="Facebook"],
+  .book-page a[aria-label="TikTok"] {
+    max-width: 56px;
+  }
+
+  /* Horarios y direcciones más compactos */
+  .book-page .text-\[9px\],
+  .book-page .text-\[10px\] {
+    line-height: 1.2;
+  }
+}
+
+/* Pantallas muy bajitas (iPhone SE / Android compactos) */
+@media (max-height: 680px) {
+  .book-page {
+    font-size: 92%;
+  }
+}
+
+/* =========================================================
+   ANIMACIONES EXISTENTES
+   ========================================================= */
 @keyframes fadeSticker {
   0% {
     opacity: 0;
@@ -128,6 +206,9 @@ body {
   animation: brilloSuave 3s ease-in-out infinite;
 }
 
+/* =========================================================
+   ESTILOS DE HOJA DE PEDIDO INTERACTIVO (ya existentes)
+   ========================================================= */
 @container (max-width: 340px) {
   .order-contact-emblem {
     width: 2.75rem;
@@ -200,5 +281,14 @@ body {
   .order-contact-credit {
     font-size: 0.4rem;
     line-height: 1;
+  }
+}
+@keyframes floatLogo {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
   }
 }

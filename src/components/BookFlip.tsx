@@ -63,7 +63,6 @@ function navigatePage(
 
   const settings = pageFlip.getSettings();
   const clickLock = settings.disableFlipByClick;
-  // The library applies this lock to its programmatic flip controls too.
   settings.disableFlipByClick = false;
 
   try {
@@ -323,7 +322,6 @@ export default function BookFlip() {
               event.clientX < bounds.left + bounds.width / 2;
             const verticalPosition =
               (event.clientY - bounds.top) / bounds.height;
-            // PageFlip handles right-side corner taps natively.
             if (
               !isLeftSide &&
               (verticalPosition <= 0.27 || verticalPosition >= 0.73)
@@ -332,10 +330,7 @@ export default function BookFlip() {
             }
 
             event.stopPropagation();
-            navigatePage(
-              isLeftSide ? "previous" : "next",
-              pageFlip
-            );
+            navigatePage(isLeftSide ? "previous" : "next", pageFlip);
           }}
         >
           <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/30 bg-[#4A1215] p-8 text-[#EAE2D6]">
@@ -743,34 +738,31 @@ export default function BookFlip() {
             </div>
           </div>
 
-          <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-3 text-[#4A1215] sm:p-5">
+          {/* HOJA UBICACIÓN / REDES */}
+          <div className="book-page relative flex h-full w-full flex-col gap-2 overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-3 text-[#4A1215] sm:p-4">
             <div className="pointer-events-none absolute inset-2 border border-[#4A1215]/15" />
 
-            <div className="relative z-10">
-              <span className="text-[10px] font-bold tracking-[0.3em] text-[#C9A227] uppercase">
+            <div className="relative z-10 shrink-0">
+              <span className="text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase sm:text-[10px]">
                 Visítanos y síguenos
               </span>
-              <h2 className="mt-1 font-display text-2xl leading-none text-[#4A1215] sm:text-3xl">
+              <h2 className="mt-0.5 font-display text-xl leading-none text-[#4A1215] sm:text-2xl">
                 Estamos cerca de ti
               </h2>
             </div>
 
-            <div className="relative z-10 my-1 overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6] shadow-xl sm:my-2">
-              <div className="pointer-events-none absolute top-2 left-2 z-20 h-4 w-4 border-t-2 border-l-2 border-[#4A1215]" />
-              <div className="pointer-events-none absolute top-2 right-2 z-20 h-4 w-4 border-t-2 border-r-2 border-[#4A1215]" />
-              <div className="pointer-events-none absolute bottom-2 left-2 z-20 h-4 w-4 border-b-2 border-l-2 border-[#4A1215]" />
-              <div className="pointer-events-none absolute right-2 bottom-2 z-20 h-4 w-4 border-r-2 border-b-2 border-[#4A1215]" />
-
-              <div className="flex items-center justify-between bg-[#4A1215] px-3 pt-2 pb-1 text-[#EAE2D6]">
-                <span className="text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+            {/* CROQUIS / MAPA */}
+            <div className="relative z-10 shrink-0 overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6] shadow-md">
+              <div className="flex items-center justify-between bg-[#4A1215] px-3 pt-1 pb-1 text-[#EAE2D6]">
+                <span className="text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase sm:text-[9px]">
                   Croquis de ubicación
                 </span>
-                <span className="text-[9px] font-semibold">
+                <span className="text-[8px] font-semibold sm:text-[9px]">
                   Guayaquil · Ecuador
                 </span>
               </div>
 
-              <div className="relative h-36 w-full sm:h-52">
+              <div className="relative h-40 w-full sm:h-44">
                 <iframe
                   src={contacto.mapsEmbed}
                   title="Ubicación FriCarnes Gourmet"
@@ -780,22 +772,23 @@ export default function BookFlip() {
                 />
               </div>
 
-              <div className="flex flex-col gap-1 border-t border-[#C9A227]/40 bg-[#EAE2D6] px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between">
-                <span className="break-words text-[8px] font-semibold text-[#4A1215]/80 sm:text-[9px]">
+              <div className="flex items-center justify-between gap-2 border-t border-[#C9A227]/40 bg-[#EAE2D6] px-3 py-1">
+                <span className="truncate text-[8px] font-semibold text-[#4A1215]/80">
                   📍 {contacto.direccion}
                 </span>
                 <a
                   href={contacto.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pointer-events-auto relative z-30 shrink-0 whitespace-nowrap text-[9px] font-bold text-[#4A1215] underline"
+                  className="pointer-events-auto relative z-30 shrink-0 text-[8px] font-bold text-[#4A1215] underline"
                 >
                   Abrir mapa ↗
                 </a>
               </div>
             </div>
 
-            <div className="relative z-10 mt-2 grid grid-cols-[45%_1fr] items-center gap-2 rounded-lg border border-[#C9A227]/40 bg-[#F5EFE6] p-2">
+            {/* FOTO DEL LOCAL */}
+            <div className="relative z-10 grid shrink-0 grid-cols-[35%_1fr] items-center gap-2 rounded-lg border border-[#C9A227]/40 bg-[#F5EFE6] p-1.5">
               <div className="aspect-[4/3] overflow-hidden rounded-md border border-[#4A1215]/20">
                 <img
                   src={publicAsset("/marca/foto-local.jpg")}
@@ -805,24 +798,25 @@ export default function BookFlip() {
                 />
               </div>
               <div className="min-w-0">
-                <p className="text-[9px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
+                <p className="text-[8px] font-bold tracking-[0.18em] text-[#C9A227] uppercase">
                   Cómo encontrarnos
                 </p>
-                <p className="mt-0.5 text-[10px] leading-tight font-semibold text-[#4A1215]">
+                <p className="mt-0.5 text-[9px] leading-tight font-semibold text-[#4A1215]">
                   {contacto.direccion}
                 </p>
               </div>
             </div>
 
-            <div className="relative z-10 rounded-lg border border-[#4A1215]/15 bg-[#4A1215]/5 p-2 sm:p-3">
-              <p className="mb-1.5 text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+            {/* HORARIOS */}
+            <div className="relative z-10 shrink-0 rounded-lg border border-[#4A1215]/15 bg-[#4A1215]/5 px-2.5 py-1">
+              <p className="mb-0.5 text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
                 Horario de atención
               </p>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {contacto.horarios.map((horario) => (
                   <div
                     key={horario.dia}
-                    className="flex items-center justify-between gap-2 text-[9px] text-[#4A1215] sm:text-[10px]"
+                    className="flex items-center justify-between gap-2 text-[9px] text-[#4A1215]"
                   >
                     <span className="font-semibold">{horario.dia}</span>
                     <span className="text-right text-[#4A1215]/80">
@@ -833,40 +827,38 @@ export default function BookFlip() {
               </div>
             </div>
 
-            <div className="relative z-10">
-              <p className="mb-2 text-center text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+            {/* REDES SOCIALES compactas */}
+            <div className="relative z-10 mt-auto shrink-0">
+              <p className="mb-1 text-center text-[8px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
                 Síguenos en redes
               </p>
-              <div className="mx-auto grid max-w-xs grid-cols-3 gap-3">
+              <div className="mx-auto grid max-w-[190px] grid-cols-3 gap-2">
                 <a
                   href={contacto.redes.instagram}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
-                  title="Instagram"
-                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow-lg transition hover:-translate-y-1 hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow transition hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
                 >
-                  <InstagramIcon className="h-7 w-7" />
+                  <InstagramIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </a>
                 <a
                   href={contacto.redes.facebook}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Facebook"
-                  title="Facebook"
-                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow-lg transition hover:-translate-y-1 hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow transition hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
                 >
-                  <FacebookIcon className="h-7 w-7" />
+                  <FacebookIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </a>
                 <a
                   href={contacto.redes.tiktok}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="TikTok"
-                  title="TikTok"
-                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow-lg transition hover:-translate-y-1 hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-lg border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow transition hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
                 >
-                  <TikTokIcon className="h-7 w-7" />
+                  <TikTokIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </a>
               </div>
             </div>

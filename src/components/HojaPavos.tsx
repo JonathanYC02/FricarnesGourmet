@@ -7,22 +7,22 @@ export default function HojaPavos({
   productos: Producto[];
 }) {
   return (
-    <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-4 text-[#4A1215]">
+    <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-3 text-[#4A1215] sm:p-4">
       <div className="pointer-events-none absolute inset-2 border border-[#4A1215]/15" />
 
       <div className="relative z-10 shrink-0">
-        <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#C9A227]">
+        <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#C9A227] sm:text-[10px]">
           Pavo Estilo FriCarnes Gourmet
         </span>
-        <h2 className="mt-1 font-display text-2xl leading-none text-[#4A1215] sm:text-3xl">
+        <h2 className="mt-1 font-display text-xl leading-none text-[#4A1215] sm:text-2xl">
           Pavo y Pavita Mr. Pavo
         </h2>
-        <p className="mt-1 text-[11px] text-[#4A1215]/80 sm:text-xs">
+        <p className="mt-1 text-[10px] text-[#4A1215]/80 sm:text-[11px]">
           Elige tu tamaño y añade el servicio de marinado y horneado.
         </p>
       </div>
 
-      <div className="relative z-10 my-2 grid min-h-0 flex-1 grid-cols-2 gap-3">
+      <div className="relative z-10 my-2 grid min-h-0 flex-1 grid-cols-2 gap-2 sm:gap-3">
         {productos.slice(0, 2).map((producto) => (
           <article
             key={producto.id}
@@ -44,30 +44,30 @@ export default function HojaPavos({
                 }}
               />
               {producto.precioPorUnidad && (
-                <span className="absolute bottom-1.5 left-1.5 rounded-full border border-[#C9A227]/50 bg-[#4A1215]/95 px-2 py-0.5 text-[9px] font-bold text-[#EAE2D6]">
+                <span className="absolute bottom-1.5 left-1.5 rounded-full border border-[#C9A227]/50 bg-[#4A1215]/95 px-2 py-0.5 text-[8px] font-bold text-[#EAE2D6] sm:text-[9px]">
                   {producto.precioPorUnidad}
                 </span>
               )}
             </div>
 
-            <div className="shrink-0 p-2.5">
+            <div className="shrink-0 p-2 sm:p-2.5">
               <div>
-                <h3 className="font-display text-sm font-bold leading-tight text-[#4A1215] sm:text-base">
+                <h3 className="font-display text-[13px] font-bold leading-tight text-[#4A1215] sm:text-sm">
                   {producto.nombre}
                 </h3>
-                <p className="mt-1 text-[10px] leading-snug text-black/75 sm:text-[11px]">
+                <p className="mt-0.5 text-[9px] leading-snug text-black/75 sm:text-[10px] line-clamp-3">
                   {producto.descripcion}
                 </p>
               </div>
 
-              <div className="mt-2 border-t border-[#4A1215]/15 pt-1.5">
-                <span className="block text-[8px] font-bold uppercase tracking-wider text-[#4A1215]/75">
+              <div className="mt-1.5 border-t border-[#4A1215]/15 pt-1.5">
+                <span className="block text-[7px] font-bold uppercase tracking-wider text-[#4A1215]/75 sm:text-[8px]">
                   {producto.etiquetaPrecio || "Servicio"}
                 </span>
-                <span className="font-display text-xl font-bold leading-none text-[#C9A227]">
+                <span className="font-display text-lg font-bold leading-none text-[#C9A227] sm:text-xl">
                   {producto.precio} adicional
                 </span>
-                <p className="mt-0.5 text-[8px] leading-tight text-[#4A1215]/75 italic">
+                <p className="mt-0.5 text-[7px] leading-tight text-[#4A1215]/75 italic sm:text-[8px]">
                   El precio total depende del peso en crudo de la proteína.
                 </p>
               </div>
