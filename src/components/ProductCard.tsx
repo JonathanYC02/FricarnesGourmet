@@ -25,7 +25,7 @@ export default function ProductCard({
     <div
       className={`group relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-[#C9A227]/60 bg-[#EAE2D6] shadow-md ${gridClass[variant]}`}
     >
-      <div className="product-card__image relative flex w-full flex-[0_0_56%] overflow-hidden bg-[#4A1215]/15">
+      <div className="product-card__image relative flex w-full flex-[0_0_32%] overflow-hidden bg-[#4A1215]/15">
         <img
           src={publicAsset(producto.imagen)}
           alt={producto.nombre}
@@ -49,30 +49,44 @@ export default function ProductCard({
           </span>
         </div>
 
-        <div className="product-card__price absolute right-1.5 bottom-1.5 z-10 whitespace-nowrap rounded border border-[#4A1215]/20 bg-[#C9A227] px-2 py-0.5 font-display text-xs font-bold text-[#4A1215] shadow-md sm:text-sm">
-          {producto.precio}
-        </div>
       </div>
 
-      <div className="product-card__details flex min-h-0 w-full flex-1 flex-col overflow-y-auto border-l-4 border-[#4A1215] bg-[#EAE2D6] px-2.5 py-2">
-        <div className="shrink-0">
-          <h3 className="product-card__title break-words font-display text-sm leading-tight font-bold text-[#4A1215] sm:text-base">
+      <div className="product-card__details flex min-h-0 w-full flex-1 flex-col overflow-hidden border-l-4 border-[#4A1215] bg-[#EAE2D6] px-3 py-2.5">
+        <div className="product-card__copy min-h-[2.5rem] flex-1 overflow-y-auto">
+          <h3 className="product-card__title break-words font-display text-base leading-tight font-bold text-[#4A1215] sm:text-lg">
             {producto.nombre}
           </h3>
-          <p className="product-card__description mt-0.5 break-words text-[11px] leading-snug text-black/75 sm:text-xs">
+          <p className="product-card__description mt-1 break-words text-xs leading-snug text-black/75 sm:text-[13px]">
             {producto.descripcion}
           </p>
-        </div>
-
-        <div className="mt-auto shrink-0 border-t border-[#4A1215]/15 pt-1">
-          <span className="product-card__weight block text-[9px] font-semibold tracking-wider text-[#4A1215]/85 uppercase">
-            {producto.peso}
-          </span>
           {producto.nota && (
-            <p className="product-card__note mt-0.5 text-[9px] leading-tight text-[#4A1215]/75 italic">
+            <p className="product-card__note mt-1 break-words text-[10px] leading-tight text-[#4A1215]/80 italic">
               {producto.nota}
             </p>
           )}
+        </div>
+
+        <div className="mt-2 flex shrink-0 items-end justify-between gap-2 border-t border-[#4A1215]/20 pt-2">
+          <div className="min-w-0 flex-1">
+            <span className="product-card__weight block text-[9px] leading-tight font-bold tracking-normal text-[#4A1215]/80 uppercase">
+              {producto.peso}
+            </span>
+            {producto.precioPorUnidad && (
+              <span className="mt-0.5 block text-[9px] leading-tight font-semibold text-[#4A1215]/80">
+                {producto.precioPorUnidad}
+              </span>
+            )}
+          </div>
+          <div className="shrink-0 text-right">
+            <span className="block whitespace-nowrap font-display text-xl font-bold text-[#4A1215]">
+              {producto.precio}
+            </span>
+            {producto.etiquetaPrecio && (
+              <span className="block max-w-[90px] text-[8px] leading-tight text-[#4A1215]/75">
+                {producto.etiquetaPrecio}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>

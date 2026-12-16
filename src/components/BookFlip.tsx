@@ -4,6 +4,10 @@ import { branding } from "../data/branding";
 import { contacto } from "../data/contacto";
 import { productos } from "../data/productos";
 import ProductCard from "./ProductCard";
+import HojaExplicativa from "./HojaExplicativa";
+import HojaPorchettas from "./HojaPorchettas";
+import HojaProductoEstrella from "./HojaProductoEstrella";
+import HojaVideoProducto from "./HojaVideoProducto";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -18,7 +22,7 @@ import {
 import { publicAsset } from "../publicAsset";
 
 const INTERACTIVE_PAGE_SELECTOR =
-  "a, button, input, select, textarea, iframe, video, audio, [contenteditable='true'], .product-card__details";
+  "a, button, input, select, textarea, iframe, video, audio, [contenteditable='true'], .product-card__details, .book-page__scroll";
 
 function destroyPageFlip(
   pageFlip: PageFlipInstance,
@@ -90,9 +94,6 @@ export default function BookFlip() {
   const [avisoIdx, setAvisoIdx] = useState(0);
   const [initError, setInitError] = useState<string | null>(null);
 
-  const preelaborados = productos.filter(
-    (product) => product.categoria === "Preelaborado"
-  );
   const pavos = productos.filter(
     (product) => product.categoria === "Pavo Estilo FriCarnes"
   );
@@ -108,6 +109,9 @@ export default function BookFlip() {
 
   const waLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
     "Hola, quiero más información o separar mi cartilla navideña de FriCarnes Gourmet."
+  )}`;
+  const piernaWaLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
+    "Hola FriCarnes Gourmet, quisiera consultar el precio oficial de hoy de la Pierna de Cerdo (8–10 kg) y el servicio de marinado + horneado."
   )}`;
   const socialHotspots = [
     {
@@ -182,12 +186,12 @@ export default function BookFlip() {
 
         pageFlip = new PageFlip(bookElement, {
           width: 450,
-          height: 650,
+          height: 675,
           size: "stretch" as SizeType,
           minWidth: 280,
           maxWidth: 450,
           minHeight: 420,
-          maxHeight: 650,
+          maxHeight: 675,
           autoSize: true,
           showCover: false,
           maxShadowOpacity: 0.75,
@@ -297,7 +301,7 @@ export default function BookFlip() {
         <div
           ref={bookRef}
           className="relative mx-auto w-full"
-          style={{ height: "min(75vh, 640px)" }}
+          style={{ height: "min(82vh, 675px)" }}
           onMouseDownCapture={stopPageFlipForInteractiveTarget}
           onTouchStartCapture={stopPageFlipForInteractiveTarget}
           onClickCapture={(event) => {
@@ -354,7 +358,7 @@ export default function BookFlip() {
             <img
               src={publicAsset("/marca/portada-hoja-2.png")}
               alt="Portada navideña FriCarnes Gourmet con pedidos por WhatsApp, redes sociales y ubicación en Google Maps"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-contain"
               draggable={false}
             />
 
@@ -403,73 +407,116 @@ export default function BookFlip() {
             />
           </div>
 
-          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
-            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
-              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
-                Preelaborados Navideños
-              </span>
-              <span className="font-display text-lg font-bold text-[#C9A227]">
-                01
-              </span>
-            </div>
-            <p className="mb-2 text-[10px] text-[#4A1215]/75">
-              Compra tu preelaborado directamente en el local. Valores
-              aproximados: se debe verificar el peso de la proteína.
-            </p>
-            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-3 gap-2.5 sm:grid-cols-2 sm:grid-rows-2">
-              {preelaborados.slice(0, 2).map((product) => (
-                <ProductCard
-                  key={product.id}
-                  producto={product}
-                  index={productos.indexOf(product)}
-                  variant="large"
-                />
-              ))}
-              <div className="col-span-1 min-h-0 sm:col-span-2">
-                {preelaborados[2] && (
-                  <ProductCard
-                    producto={preelaborados[2]}
-                    index={productos.indexOf(preelaborados[2])}
-                    variant="medium"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
+          <HojaProductoEstrella
+            numero="01"
+            titulo="Lomo de Cerdo Relleno"
+            descripcion="Carne magra de cerdo rellena de queso cheddar, espinaca, jamón y especias, ideal para compartir en Navidad."
+            precio="$35 – $40"
+            rendimiento="Rinde 7 a 9 porciones"
+            imagenes={[
+              {
+                src: "/productos/lomo-cerdo-crudo.jpg",
+                alt: "Lomo de cerdo relleno crudo",
+                etiqueta: "Crudo",
+              },
+              {
+                src: "/productos/lomo-cerdo-cocido.jpg",
+                alt: "Lomo de cerdo relleno horneado y cortado",
+                etiqueta: "Horneado · corte terminado",
+              },
+              {
+                src: "/productos/lomo-cerdo-cocido-presentacion.jpeg",
+                alt: "Lomo de cerdo relleno horneado con piña",
+                etiqueta: "Horneado · presentación",
+              },
+            ]}
+          />
 
-          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-3 text-[#EAE2D6] sm:p-4">
-            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
+          <HojaVideoProducto
+            titulo="El corte terminado"
+            subtitulo="Proteína preparada y cortada por la mitad."
+            videoSrc="/videos/preelaborado-corte-6s.mp4"
+            poster="/productos/lomo-cerdo-cocido.jpg"
+          />
 
-            <div className="relative z-10 shrink-0 pt-1 text-center">
-              <h2 className="font-display text-xl leading-tight text-[#C9A227] sm:text-2xl">
-                El corte terminado
-              </h2>
-              <p className="mt-1 text-[9px] text-[#EAE2D6]/80 sm:text-[11px]">
-                Proteína preparada y cortada por la mitad.
-              </p>
-            </div>
+          <HojaPorchettas
+            numero="02"
+            titulo="Porchettas Navideñas Estilo FriCarnes Gourmet"
+            subtitulo="Dos opciones artesanales rellenas para compartir en la cena navideña."
+            items={[
+              {
+                nombre: "Porchetta de Frutos Secos",
+                descripcion:
+                  "Carne jugosa de cerdo rellena de queso maduro, pasas avinadas y nueces, con un toque navideño.",
+                precio: "$38 – $42",
+                rendimiento: "Rinde 7 a 9 porciones",
+                imagen: "/productos/porchetta-frutos-secos-cruda.jpg",
+                imagenes: [
+                  {
+                    src: "/productos/porchetta-frutos-secos-cruda.jpg",
+                    etiqueta: "Cruda",
+                  },
+                  {
+                    src: "/productos/porchetta-frutos-secos-cocida-corte.jpg",
+                    etiqueta: "Horneada · corte terminado",
+                  },
+                  {
+                    src: "/productos/porchetta-frutos-secos-cocida-presentacion.jpeg",
+                    etiqueta: "Horneada · presentación",
+                  },
+                ],
+              },
+              {
+                nombre: "Porchetta Estilo del Bosque",
+                descripcion:
+                  "Carne jugosa de cerdo con champiñones, queso holandés y finas hierbas, inspirada en los sabores del bosque.",
+                precio: "$38 – $42",
+                rendimiento: "Rinde 7 a 9 porciones",
+                imagen: "/productos/porchetta-bosque-cruda.jpeg",
+                imagenes: [
+                  {
+                    src: "/productos/porchetta-bosque-cruda.jpeg",
+                    etiqueta: "Cruda",
+                  },
+                  {
+                    src: "/productos/porchetta-bosque-cocida.jpeg",
+                    etiqueta: "Horneada",
+                  },
+                ],
+                videoSrc: "/videos/porchetta-bosque.mp4",
+                videoPoster: "/productos/porchetta-bosque-cocida.jpeg",
+              },
+            ]}
+          />
 
-            <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center py-2">
-              <video
-                src={publicAsset("/videos/preelaborado-corte.mp4")}
-                poster={publicAsset("/videos/preelaborado-corte-poster.jpg")}
-                title="Preelaborado navideño cortado por la mitad"
-                className="pointer-events-auto relative z-20 h-full max-h-[500px] max-w-full rounded-xl border-2 border-[#C9A227] bg-black object-contain shadow-2xl"
-                controls
-                playsInline
-                preload="metadata"
-                onMouseDownCapture={(event) => event.stopPropagation()}
-                onTouchStartCapture={(event) => event.stopPropagation()}
-                onClick={(event) => event.stopPropagation()}
-              >
-                Tu navegador no admite la reproducción de video.
-              </video>
-            </div>
+          <HojaVideoProducto
+            titulo="Apertura de la Porchetta"
+            subtitulo="Así se ve el relleno artesanal de nuestra Porchetta de Frutos Secos al cortarla."
+            videoSrc="/videos/porchetta-frutos-secos.mp4"
+            poster="/productos/porchetta-frutos-secos-cocida-corte.jpg"
+          />
 
-            <p className="relative z-10 shrink-0 pb-1 text-center text-[8px] tracking-[0.15em] text-[#EAE2D6]/60 uppercase sm:text-[9px]">
-              Proteína lista para servir · FriCarnes Gourmet
-            </p>
-          </div>
+          <HojaExplicativa
+            numero="02B"
+            titulo="Detalles de las Porchettas"
+            subtitulo="Dos opciones artesanales para compartir; el precio final se confirma según el peso del producto."
+            colorFondo="crema"
+            bloques={[
+              {
+                titulo: "Porchetta de Frutos Secos",
+                detalle:
+                  "Carne de cerdo rellena de queso maduro, pasas avinadas y nueces. Rinde aproximadamente 7 a 9 porciones.",
+                precio: "$38 – $42",
+              },
+              {
+                titulo: "Porchetta Estilo del Bosque",
+                detalle:
+                  "Rellena con champiñones, queso holandés y finas hierbas. Rinde aproximadamente 7 a 9 porciones.",
+                precio: "$38 – $42",
+              },
+            ]}
+            notaFinal="💡 El precio final depende del peso exacto de cada porchetta. Te lo confirmamos en el local."
+          />
 
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
@@ -503,6 +550,34 @@ export default function BookFlip() {
               </div>
             </div>
           </div>
+
+          <HojaExplicativa
+            numero="02B"
+            titulo="¿Cómo funciona el servicio de Pavo?"
+            subtitulo="Elige tu pavo, nosotros lo marinamos y horneamos para que llegue listo a tu mesa."
+            colorFondo="crema"
+            bloques={[
+              {
+                titulo: "Pavita Mr. Pavo (6–7 kg)",
+                detalle:
+                  "Precio del ave: $2.63 por libra en peso crudo. El marinado y horneado se cobran por separado.",
+                precio: "+$45",
+              },
+              {
+                titulo: "Pavo Mr. Pavo (10–12 kg)",
+                detalle:
+                  "Precio del ave: $2.49 por libra en peso crudo. El marinado y horneado se cobran por separado.",
+                precio: "+$50",
+              },
+              {
+                titulo: "Tarrina de Pavo 1 Litro",
+                detalle:
+                  "Lista para acompañar la cena. Incluye gratis una porción de gravy.",
+                precio: "$15",
+              },
+            ]}
+            notaFinal="💡 El precio del ave se calcula según su peso crudo; el servicio de marinado y horneado se suma como adicional."
+          />
 
           <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-4 text-[#EAE2D6] sm:p-6">
             <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
@@ -554,7 +629,7 @@ export default function BookFlip() {
               </span>
             </div>
             <p className="mb-2 text-[10px] text-[#4A1215]/75">
-              Pierna de 8 a 10 kg con servicio de marinado y horneado.
+              Pierna de 8 a 10 kg. Consulta el precio por libra del día; el servicio de marinado y horneado cuesta $50 adicionales.
             </p>
             <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 gap-3">
               {piernas.map((product) => (
@@ -566,7 +641,37 @@ export default function BookFlip() {
                 />
               ))}
             </div>
+            <a
+              href={piernaWaLink}
+              target="_blank"
+              rel="noreferrer"
+              className="pointer-events-auto relative z-30 mt-2 inline-flex shrink-0 items-center justify-center rounded-full bg-[#25D366] px-4 py-2 text-center text-[10px] font-bold text-white shadow-md transition hover:bg-[#1ebe5b] sm:text-xs"
+            >
+              💬 Consultar precio de hoy por WhatsApp
+            </a>
           </div>
+
+          <HojaExplicativa
+            numero="03B"
+            titulo="¿Cómo funciona la Pierna de Cerdo?"
+            subtitulo="Elige tu pierna de cerdo y súmale el servicio completo de marinado y horneado."
+            colorFondo="vino"
+            bloques={[
+              {
+                titulo: "Pierna de Cerdo (8–10 kg)",
+                detalle:
+                  "El precio por libra varía según la oferta y demanda de la fecha. Consulta el precio oficial del día.",
+                precio: "Consultar",
+              },
+              {
+                titulo: "Servicio de Marinado + Horneado",
+                detalle:
+                  "La preparamos y horneamos para que llegue lista a tu mesa.",
+                precio: "+$50",
+              },
+            ]}
+            notaFinal="💡 Consulta por WhatsApp el precio oficial de la libra para el día de tu pedido. El servicio de marinado y horneado se suma como adicional."
+          />
 
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
@@ -700,7 +805,7 @@ export default function BookFlip() {
                 </span>
               </div>
 
-              <div className="h-36 w-full sm:h-52">
+              <div className="relative h-36 w-full sm:h-52">
                 <iframe
                   src={contacto.mapsEmbed}
                   title="Ubicación FriCarnes Gourmet"
@@ -708,6 +813,9 @@ export default function BookFlip() {
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
+                <div className="pointer-events-none absolute top-[38%] left-[42%] z-30 rounded border border-[#C9A227] bg-white px-2 py-0.5 text-[9px] font-bold text-[#4A1215] shadow">
+                  FriCarnes Gourmet
+                </div>
               </div>
 
               <div className="flex flex-col gap-1 border-t border-[#C9A227]/40 bg-[#EAE2D6] px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between">
@@ -722,6 +830,25 @@ export default function BookFlip() {
                 >
                   Abrir mapa ↗
                 </a>
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-2 grid grid-cols-[45%_1fr] items-center gap-2 rounded-lg border border-[#C9A227]/40 bg-[#F5EFE6] p-2">
+              <div className="aspect-[4/3] overflow-hidden rounded-md border border-[#4A1215]/20">
+                <img
+                  src={publicAsset("/marca/foto-local.jpg")}
+                  alt="Frente del local FriCarnes Gourmet"
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[9px] font-bold tracking-[0.2em] text-[#C9A227] uppercase">
+                  Cómo encontrarnos
+                </p>
+                <p className="mt-0.5 text-[10px] leading-tight font-semibold text-[#4A1215]">
+                  {contacto.direccion}
+                </p>
               </div>
             </div>
 
