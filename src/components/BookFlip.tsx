@@ -655,13 +655,13 @@ export default function BookFlip() {
               Acompaña tu proteína con nuestras salsas
             </h2>
 
-            <div className="relative min-h-0 flex-[1.35] overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6]">
+            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6]">
               <img
-                src={publicAsset("/productos/referencia-salsas.png")}
+                src={publicAsset("/productos/referencia-salsas.jpg")}
                 alt="Salsas navideñas de FriCarnes Gourmet"
                 loading="eager"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             </div>
 
