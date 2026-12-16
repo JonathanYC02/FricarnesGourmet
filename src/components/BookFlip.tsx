@@ -9,18 +9,13 @@ import HojaVideoProducto from "./HojaVideoProducto";
 import HojaVideoAuto from "./HojaVideoAuto";
 import HojaPavos from "./HojaPavos";
 import HojaTarrinaPavo from "./HojaTarrinaPavo";
+import HojaPedidoInteractivo from "./HojaPedidoInteractivo";
 import SoundManager from "./SoundManager";
 import {
   FacebookIcon,
   InstagramIcon,
   TikTokIcon,
 } from "./RedesIconos";
-import {
-  CoronaLaurel,
-  Destellos,
-  MarcoOrnamental,
-  MoñoNavidad,
-} from "./OrnamentoNavidad";
 import { publicAsset } from "../publicAsset";
 
 const INTERACTIVE_PAGE_SELECTOR =
@@ -112,9 +107,6 @@ export default function BookFlip() {
 
   const waLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
     "Hola, quiero más información o separar mi cartilla navideña de FriCarnes Gourmet."
-  )}`;
-  const pedidoWaLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
-    "¡Hola FriCarnes Gourmet! Vi su catálogo navideño y me interesa hacer un pedido. ¿Me ayudan con más información?"
   )}`;
   const socialHotspots = [
     {
@@ -496,8 +488,6 @@ export default function BookFlip() {
 
           <HojaPavos productos={pavos} />
 
-          {tarrinaPavo && <HojaTarrinaPavo producto={tarrinaPavo} />}
-
           <HojaVideoAuto
             titulo="Pavita Estilo FriCarnes"
             subtitulo="Marinada y horneada lista para tu mesa."
@@ -505,6 +495,8 @@ export default function BookFlip() {
             poster="/productos/pavita.jpg"
             nota="Pavita lista para servir · FriCarnes Gourmet"
           />
+
+          {tarrinaPavo && <HojaTarrinaPavo producto={tarrinaPavo} />}
 
           <HojaVideoAuto
             titulo="Pavo Estilo FriCarnes"
@@ -562,6 +554,46 @@ export default function BookFlip() {
             </div>
           )}
 
+          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-4 text-[#EAE2D6] sm:p-6">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
+
+            <div className="relative z-10 pt-2 text-center">
+              <span className="text-2xl" aria-hidden="true">
+                🎬✨
+              </span>
+              <h2 className="mt-1 font-display text-2xl leading-none text-[#C9A227] sm:text-3xl">
+                Vive la experiencia
+              </h2>
+              <p className="mt-1 text-[10px] text-[#EAE2D6]/80 sm:text-xs">
+                Así se prepara la Navidad en FriCarnes Gourmet
+              </p>
+            </div>
+
+            <div className="relative z-10 my-2 flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
+              <iframe
+                src={contacto.videoReelEmbedUrl}
+                title="Reel de FriCarnes Gourmet en Instagram"
+                className="pointer-events-auto relative z-20 h-full w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-[#C9A227] bg-black shadow-2xl"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <a
+              href={contacto.videoReelUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="pointer-events-auto relative z-30 mb-2 inline-flex items-center justify-center rounded-full border border-[#C9A227]/70 bg-[#C9A227] px-5 py-2 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-lg transition hover:bg-[#EAE2D6] sm:text-xs"
+            >
+              Abrir Reel en Instagram ↗
+            </a>
+            <p className="relative z-10 text-center text-[8px] tracking-[0.2em] text-[#EAE2D6]/55 uppercase">
+              FriCarnes Gourmet · Guayaquil
+            </p>
+          </div>
+
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
               <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
@@ -608,44 +640,6 @@ export default function BookFlip() {
                 </article>
               ))}
             </div>
-          </div>
-
-          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-4 text-[#EAE2D6] sm:p-6">
-            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
-
-            <div className="relative z-10 pt-2 text-center">
-              <span className="text-2xl" aria-hidden="true">🎬✨</span>
-              <h2 className="mt-1 font-display text-2xl leading-none text-[#C9A227] sm:text-3xl">
-                Vive la experiencia
-              </h2>
-              <p className="mt-1 text-[10px] text-[#EAE2D6]/80 sm:text-xs">
-                Así se prepara la Navidad en FriCarnes Gourmet
-              </p>
-            </div>
-
-            <div className="relative z-10 my-2 flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
-              <iframe
-                src={contacto.videoReelEmbedUrl}
-                title="Reel de FriCarnes Gourmet en Instagram"
-                className="pointer-events-auto relative z-20 h-full w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-[#C9A227] bg-black shadow-2xl"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-
-            <a
-              href={contacto.videoReelUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="pointer-events-auto relative z-30 mb-2 inline-flex items-center justify-center rounded-full border border-[#C9A227]/70 bg-[#C9A227] px-5 py-2 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-lg transition hover:bg-[#EAE2D6] sm:text-xs"
-            >
-              Abrir Reel en Instagram ↗
-            </a>
-            <p className="relative z-10 text-center text-[8px] tracking-[0.2em] text-[#EAE2D6]/55 uppercase">
-              FriCarnes Gourmet · Guayaquil
-            </p>
           </div>
 
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
@@ -881,125 +875,7 @@ export default function BookFlip() {
             </div>
           </div>
 
-          <div className="book-page order-contact-page relative flex h-full w-full flex-col justify-center gap-3 overflow-hidden border-2 border-[#C9A227]/70 bg-gradient-to-b from-[#3A0C0F] via-[#5C1418] to-[#3A0C0F] p-2 text-[#EAE2D6]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(201,162,39,0.35),transparent_55%)]" />
-            <Destellos />
-            <MarcoOrnamental className="pointer-events-none absolute inset-0 z-10 h-full w-full" />
-
-            <div className="relative z-20 flex flex-col gap-2">
-              <div className="order-contact-header relative z-20 shrink-0 text-center">
-              <div className="order-contact-emblem relative mx-auto h-10 w-10 sm:h-20 sm:w-20">
-                <CoronaLaurel className="absolute inset-0 h-full w-full" />
-                <div className="absolute inset-2 flex items-center justify-center overflow-hidden rounded-full border-2 border-[#C9A227] bg-[#4A1215]">
-                  <img
-                    src={publicAsset(branding.imagenPortada)}
-                    alt="FriCarnes Gourmet"
-                    className="h-full w-full object-cover"
-                    onError={(event) => {
-                      event.currentTarget.style.display = "none";
-                    }}
-                  />
-                </div>
-                <MoñoNavidad className="order-contact-bow absolute -bottom-3 left-1/2 w-10 -translate-x-1/2 sm:w-14" />
-              </div>
-
-              <p className="order-contact-kicker mt-1 whitespace-nowrap text-[6px] font-bold tracking-[0.12em] text-[#C9A227] uppercase sm:text-[9px]">
-                ¡Bienvenidos a una Navidad llena de sabor!
-              </p>
-              <h2 className="order-contact-title animate-brillo mt-0.5 whitespace-nowrap font-display text-sm leading-tight tracking-tight text-[#F5D77A] sm:text-2xl">
-                Haz tu pedido navideño
-              </h2>
-              <p className="order-contact-subtitle mt-0.5 text-[8px] text-[#EAE2D6]/85 sm:text-[10px]">
-                Atención personalizada en nuestro local de Guayaquil
-              </p>
-            </div>
-
-            <div className="order-contact-panel relative z-20 shrink-0 rounded-xl border-2 border-[#C9A227]/70 bg-black/40 p-1.5 shadow-[0_0_25px_rgba(201,162,39,0.25)] backdrop-blur-sm sm:p-3">
-              <div className="pointer-events-none absolute top-1.5 left-1.5 h-3 w-3 border-t-2 border-l-2 border-[#C9A227]" />
-              <div className="pointer-events-none absolute top-1.5 right-1.5 h-3 w-3 border-t-2 border-r-2 border-[#C9A227]" />
-              <div className="pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 border-b-2 border-l-2 border-[#C9A227]" />
-              <div className="pointer-events-none absolute right-1.5 bottom-1.5 h-3 w-3 border-r-2 border-b-2 border-[#C9A227]" />
-
-              <div className="order-contact-grid grid grid-cols-2 gap-1.5 sm:gap-2">
-                <div className="order-contact-tile rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
-                  <p className="order-contact-label flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
-                    <span>📞</span>
-                    Teléfono
-                  </p>
-                  <a
-                    href={`tel:+${contacto.whatsapp}`}
-                    className="order-contact-value pointer-events-auto relative z-30 mt-0.5 block text-[9px] font-semibold text-[#EAE2D6] underline decoration-[#C9A227] underline-offset-2 sm:text-xs"
-                  >
-                    {contacto.telefonoVisible}
-                  </a>
-                </div>
-
-                <div className="order-contact-tile rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
-                  <p className="order-contact-label flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
-                    <span>💳</span>
-                    Formas de pago
-                  </p>
-                  <p className="order-contact-value mt-0.5 text-[8px] text-[#EAE2D6]/90 sm:text-[10px]">
-                    Consultar por WhatsApp
-                  </p>
-                </div>
-
-                <div className="order-contact-tile col-span-2 rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
-                  <p className="order-contact-label mb-0.5 flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
-                    <span>📍</span>
-                    Dirección
-                  </p>
-                  <a
-                    href={contacto.mapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="order-contact-detail pointer-events-auto relative z-30 block break-words text-[8px] leading-tight text-[#EAE2D6] underline decoration-[#C9A227] underline-offset-2 sm:text-[10px]"
-                  >
-                    {contacto.direccion}
-                  </a>
-                </div>
-
-                <div className="order-contact-tile col-span-2 rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
-                  <p className="order-contact-label mb-0.5 flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
-                    <span>🕒</span>
-                    Horario de atención
-                  </p>
-                  <div className="order-contact-hours space-y-0.5 text-[8px] sm:text-[9px]">
-                    {contacto.horarios.map((horario) => (
-                      <div
-                        key={horario.dia}
-                        className="grid grid-cols-[1fr_auto] gap-2"
-                      >
-                        <span>{horario.dia}</span>
-                        <span className="text-right text-[#EAE2D6]/85">
-                          {horario.hora}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            </div>
-
-            <div className="order-contact-footer relative z-20 shrink-0 space-y-0.5 text-center">
-              <p className="order-contact-question text-[7px] text-[#EAE2D6]/90 sm:text-[10px]">
-                ¿Te interesó algún producto?
-              </p>
-              <a
-                href={pedidoWaLink}
-                target="_blank"
-                rel="noreferrer"
-                className="order-contact-button pointer-events-auto relative z-30 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#F5D77A] bg-gradient-to-r from-[#C9A227] via-[#F5D77A] to-[#C9A227] px-2 py-1.5 text-center text-[9px] leading-tight font-bold tracking-wide text-[#4A1215] uppercase shadow-[0_0_30px_rgba(201,162,39,0.6)] transition hover:from-[#F5D77A] hover:to-[#C9A227] sm:py-2.5 sm:text-xs"
-              >
-                <span>💬</span>
-                ¿Te interesó algún producto? Pregunta ya y no te quedes sin el tuyo
-              </a>
-              <p className="order-contact-credit text-[7px] tracking-[0.2em] text-[#EAE2D6]/60 uppercase sm:text-[8px]">
-                FriCarnes Gourmet · Guayaquil · {branding.anio}
-              </p>
-            </div>
-          </div>
+          <HojaPedidoInteractivo />
 
           <div className="book-page relative flex h-full w-full flex-col items-center justify-center overflow-hidden border border-[#C9A227]/30 bg-[#4A1215] p-8 text-center text-[#EAE2D6]">
             <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/45" />

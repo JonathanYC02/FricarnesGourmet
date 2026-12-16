@@ -65,7 +65,7 @@ export default function HojaPavos({
                   {producto.etiquetaPrecio || "Servicio"}
                 </span>
                 <span className="font-display text-xl font-bold leading-none text-[#C9A227]">
-                  {producto.precio}
+                  {producto.precio} adicional
                 </span>
                 <p className="mt-0.5 text-[8px] leading-tight text-[#4A1215]/75 italic">
                   El precio total depende del peso en crudo de la proteína.
