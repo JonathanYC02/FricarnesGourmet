@@ -106,16 +106,6 @@ body {
   filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.75));
 }
 
-.stf__item {
-  backface-visibility: hidden;
-}
-
-@media (max-width: 768px) {
-  .stf__parent {
-    max-width: 94vw !important;
-  }
-}
-
 .stf__parent .stf__item {
   cursor: default;
 }

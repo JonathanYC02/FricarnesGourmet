@@ -159,6 +159,7 @@ export default function BookFlip() {
     let pageFlip: PageFlipInstance | null = null;
     let bookElement: HTMLDivElement | null = null;
     let pages: HTMLElement[] = [];
+    let resizeFrame = 0;
     const portraitQuery = window.matchMedia("(max-width: 767px)");
 
     const initialize = async () => {
@@ -187,20 +188,20 @@ export default function BookFlip() {
           throw new Error("No se encontraron páginas para inicializar el libro.");
         }
 
+        const isMobile = portraitQuery.matches;
         pageFlip = new PageFlip(bookElement, {
-          width: 450,
-          height: 650,
+          width: 440,
+          height: 630,
           size: "stretch" as SizeType,
           minWidth: 280,
-          maxWidth: 450,
-          minHeight: 420,
-          maxHeight: 650,
-          autoSize: true,
+          maxWidth: 440,
+          minHeight: 400,
+          maxHeight: 630,
           showCover: false,
           maxShadowOpacity: 0.75,
           drawShadow: true,
           flippingTime: 950,
-          usePortrait: portraitQuery.matches,
+          usePortrait: isMobile,
           mobileScrollSupport: true,
           swipeDistance: 15,
           showPageCorners: false,
@@ -245,13 +246,21 @@ export default function BookFlip() {
       void initialize();
     };
 
+    const handleResize = () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(() => pageFlip?.update());
+    };
+
     portraitQuery.addEventListener("change", handleBreakpointChange);
+    window.addEventListener("resize", handleResize);
     void initialize();
 
     return () => {
       mounted = false;
       initVersion += 1;
+      window.cancelAnimationFrame(resizeFrame);
       portraitQuery.removeEventListener("change", handleBreakpointChange);
+      window.removeEventListener("resize", handleResize);
       if (flipRef.current === pageFlip) {
         flipRef.current = null;
       }
@@ -298,13 +307,12 @@ export default function BookFlip() {
         </div>
       )}
 
-      <div className="relative mt-2 flex w-full max-w-[960px] items-center justify-center overflow-hidden px-1">
+      <div className="relative mt-2 flex w-full max-w-[960px] items-center justify-center overflow-hidden px-2">
         <div className="pointer-events-none absolute -bottom-6 left-1/2 h-10 w-[80%] -translate-x-1/2 rounded-full bg-black/80 blur-2xl" />
 
         <div
           ref={bookRef}
-          className="relative mx-auto w-full"
-          style={{ height: "min(82vh, 650px)" }}
+          className="relative h-[min(76vh,620px)] w-[94vw] max-w-[880px] md:h-[min(78vh,640px)]"
           onMouseDownCapture={stopPageFlipForInteractiveTarget}
           onTouchStartCapture={stopPageFlipForInteractiveTarget}
           onClickCapture={(event) => {
