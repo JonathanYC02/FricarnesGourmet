@@ -12,7 +12,7 @@ export default function SoundManager({ pageFlipRef }: SoundManagerProps) {
   const flipRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const intro = new Audio(publicAsset("/audio/intro-ratatouille.mp3"));
+    const intro = new Audio(publicAsset("/audio/background-music.mp3"));
     intro.loop = true;
     intro.volume = 0.2;
     intro.playbackRate = 0.85;
