@@ -34,8 +34,11 @@ export default function HojaVideoProducto({
             src={resolveMediaSource(videoSrc)}
             poster={poster ? resolveMediaSource(poster) : undefined}
             title={titulo}
-            controls
+            autoPlay
+            muted
+            loop
             playsInline
+            controls={false}
             preload="metadata"
             onLoadedMetadata={(event) => {
               event.currentTarget.playbackRate = 0.75;

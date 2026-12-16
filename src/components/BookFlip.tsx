@@ -8,6 +8,9 @@ import HojaExplicativa from "./HojaExplicativa";
 import HojaPorchettas from "./HojaPorchettas";
 import HojaProductoEstrella from "./HojaProductoEstrella";
 import HojaVideoProducto from "./HojaVideoProducto";
+import HojaVideoAuto from "./HojaVideoAuto";
+import HojaPavos from "./HojaPavos";
+import SoundManager from "./SoundManager";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -424,11 +427,6 @@ export default function BookFlip() {
                 alt: "Lomo de cerdo relleno horneado y cortado",
                 etiqueta: "Horneado · corte terminado",
               },
-              {
-                src: "/productos/lomo-cerdo-cocido-presentacion.jpeg",
-                alt: "Lomo de cerdo relleno horneado con piña",
-                etiqueta: "Horneado · presentación",
-              },
             ]}
           />
 
@@ -460,10 +458,6 @@ export default function BookFlip() {
                     src: "/productos/porchetta-frutos-secos-cocida-corte.jpg",
                     etiqueta: "Horneada · corte terminado",
                   },
-                  {
-                    src: "/productos/porchetta-frutos-secos-cocida-presentacion.jpeg",
-                    etiqueta: "Horneada · presentación",
-                  },
                 ],
               },
               {
@@ -477,10 +471,6 @@ export default function BookFlip() {
                   {
                     src: "/productos/porchetta-bosque-cruda.jpeg",
                     etiqueta: "Cruda",
-                  },
-                  {
-                    src: "/productos/porchetta-bosque-cocida.jpeg",
-                    etiqueta: "Horneada",
                   },
                 ],
                 videoSrc: "/videos/porchetta-bosque.mp4",
@@ -496,128 +486,23 @@ export default function BookFlip() {
             poster="/productos/porchetta-frutos-secos-cocida-corte.jpg"
           />
 
-          <HojaExplicativa
-            numero="02B"
-            titulo="Detalles de las Porchettas"
-            subtitulo="Dos opciones artesanales para compartir; el precio final se confirma según el peso del producto."
-            colorFondo="crema"
-            bloques={[
-              {
-                titulo: "Porchetta de Frutos Secos",
-                detalle:
-                  "Carne de cerdo rellena de queso maduro, pasas avinadas y nueces. Rinde aproximadamente 7 a 9 porciones.",
-                precio: "$38 – $42",
-              },
-              {
-                titulo: "Porchetta Estilo del Bosque",
-                detalle:
-                  "Rellena con champiñones, queso holandés y finas hierbas. Rinde aproximadamente 7 a 9 porciones.",
-                precio: "$38 – $42",
-              },
-            ]}
-            notaFinal="💡 El precio final depende del peso exacto de cada porchetta. Te lo confirmamos en el local."
+          <HojaPavos productos={pavos} />
+
+          <HojaVideoAuto
+            titulo="Pavita Estilo FriCarnes"
+            subtitulo="Marinada y horneada lista para tu mesa."
+            videoSrc="/videos/pavita.mp4"
+            poster="/productos/pavita.jpg"
+            nota="Pavita lista para servir · FriCarnes Gourmet"
           />
 
-          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
-            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
-              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
-                Pavo Estilo FriCarnes Gourmet
-              </span>
-              <span className="font-display text-lg font-bold text-[#C9A227]">
-                02
-              </span>
-            </div>
-            <p className="mb-2 text-[10px] text-[#4A1215]/75">
-              Pavo Mr. Pavo con servicio completo de marinado y horneado.
-            </p>
-            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-3 gap-2.5 sm:grid-cols-2 sm:grid-rows-2">
-              {pavos.slice(0, 2).map((product) => (
-                <ProductCard
-                  key={product.id}
-                  producto={product}
-                  index={productos.indexOf(product)}
-                  variant="large"
-                />
-              ))}
-              <div className="col-span-1 min-h-0 sm:col-span-2">
-                {pavos[2] && (
-                  <ProductCard
-                    producto={pavos[2]}
-                    index={productos.indexOf(pavos[2])}
-                    variant="medium"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-
-          <HojaExplicativa
-            numero="02B"
-            titulo="¿Cómo funciona el servicio de Pavo?"
-            subtitulo="Elige tu pavo, nosotros lo marinamos y horneamos para que llegue listo a tu mesa."
-            colorFondo="crema"
-            bloques={[
-              {
-                titulo: "Pavita Mr. Pavo (6–7 kg)",
-                detalle:
-                  "Precio del ave: $2.63 por libra en peso crudo. El marinado y horneado se cobran por separado.",
-                precio: "+$45",
-              },
-              {
-                titulo: "Pavo Mr. Pavo (10–12 kg)",
-                detalle:
-                  "Precio del ave: $2.49 por libra en peso crudo. El marinado y horneado se cobran por separado.",
-                precio: "+$50",
-              },
-              {
-                titulo: "Tarrina de Pavo 1 Litro",
-                detalle:
-                  "Lista para acompañar la cena. Incluye gratis una porción de gravy.",
-                precio: "$15",
-              },
-            ]}
-            notaFinal="💡 El precio del ave se calcula según su peso crudo; el servicio de marinado y horneado se suma como adicional."
+          <HojaVideoAuto
+            titulo="Pavo Estilo FriCarnes"
+            subtitulo="Pavo marinado y horneado para una mesa navideña completa."
+            videoSrc="/videos/pavo.mp4"
+            poster="/productos/pavo.jpg"
+            nota="Pavo listo para servir · FriCarnes Gourmet"
           />
-
-          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-4 text-[#EAE2D6] sm:p-6">
-            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
-
-            <div className="relative z-10 pt-2 text-center">
-              <span className="text-2xl" aria-hidden="true">
-                🎬✨
-              </span>
-              <h2 className="mt-1 font-display text-2xl leading-none text-[#C9A227] sm:text-3xl">
-                Vive la experiencia
-              </h2>
-              <p className="mt-1 text-[10px] text-[#EAE2D6]/80 sm:text-xs">
-                Así se prepara la Navidad en FriCarnes Gourmet
-              </p>
-            </div>
-
-            <div className="relative z-10 my-2 flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
-              <iframe
-                src={contacto.videoReelEmbedUrl}
-                title="Reel de FriCarnes Gourmet en Instagram"
-                className="pointer-events-auto relative z-20 h-full w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-[#C9A227] bg-black shadow-2xl"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-
-            <a
-              href={contacto.videoReelUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="pointer-events-auto relative z-30 mb-2 inline-flex items-center justify-center rounded-full border border-[#C9A227]/70 bg-[#C9A227] px-5 py-2 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-lg transition hover:bg-[#EAE2D6] sm:text-xs"
-            >
-              Abrir Reel en Instagram ↗
-            </a>
-            <p className="relative z-10 text-center text-[8px] tracking-[0.2em] text-[#EAE2D6]/55 uppercase">
-              FriCarnes Gourmet · Guayaquil
-            </p>
-          </div>
 
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
@@ -697,6 +582,44 @@ export default function BookFlip() {
             </div>
           </div>
 
+          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-4 text-[#EAE2D6] sm:p-6">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
+
+            <div className="relative z-10 pt-2 text-center">
+              <span className="text-2xl" aria-hidden="true">🎬✨</span>
+              <h2 className="mt-1 font-display text-2xl leading-none text-[#C9A227] sm:text-3xl">
+                Vive la experiencia
+              </h2>
+              <p className="mt-1 text-[10px] text-[#EAE2D6]/80 sm:text-xs">
+                Así se prepara la Navidad en FriCarnes Gourmet
+              </p>
+            </div>
+
+            <div className="relative z-10 my-2 flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
+              <iframe
+                src={contacto.videoReelEmbedUrl}
+                title="Reel de FriCarnes Gourmet en Instagram"
+                className="pointer-events-auto relative z-20 h-full w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-[#C9A227] bg-black shadow-2xl"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <a
+              href={contacto.videoReelUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="pointer-events-auto relative z-30 mb-2 inline-flex items-center justify-center rounded-full border border-[#C9A227]/70 bg-[#C9A227] px-5 py-2 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-lg transition hover:bg-[#EAE2D6] sm:text-xs"
+            >
+              Abrir Reel en Instagram ↗
+            </a>
+            <p className="relative z-10 text-center text-[8px] tracking-[0.2em] text-[#EAE2D6]/55 uppercase">
+              FriCarnes Gourmet · Guayaquil
+            </p>
+          </div>
+
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
               <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
@@ -706,21 +629,39 @@ export default function BookFlip() {
                 05
               </span>
             </div>
-            <h2 className="mb-1 shrink-0 font-display text-lg leading-tight text-[#4A1215] sm:text-xl">
-              Por un adicional de $10 llévate tu salsa navideña
+            <h2 className="mb-2 shrink-0 text-center font-display text-lg leading-tight text-[#4A1215] sm:text-xl">
+              Acompaña tu proteína con nuestras salsas
             </h2>
-            <p className="mb-3 shrink-0 text-[10px] text-[#4A1215]/75">
-              Tarrina de medio litro (500 ml) para untar o colocar sobre tu
-              proteína.
-            </p>
-            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-2.5 sm:grid-cols-2 sm:grid-rows-1 sm:gap-3">
+
+            <div className="relative min-h-0 flex-[1.35] overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6]">
+              <img
+                src={publicAsset("/productos/referencia-salsas.png")}
+                alt="Salsas navideñas de FriCarnes Gourmet"
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="mt-2 grid shrink-0 grid-cols-2 gap-2">
               {salsas.map((product) => (
-                <ProductCard
+                <div
                   key={product.id}
-                  producto={product}
-                  index={productos.indexOf(product)}
-                  variant="hero"
-                />
+                  className="rounded-lg border border-[#C9A227]/50 bg-[#F5EFE6] p-2"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-sm font-bold leading-tight text-[#4A1215]">
+                      {product.nombre}
+                    </h3>
+                    <span className="font-display text-lg font-bold text-[#C9A227]">
+                      {product.precio}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[9px] leading-snug text-black/75">
+                    Para untar o bañar tu proteína
+                  </p>
+                  <p className="mt-1 text-[8px] font-semibold text-[#4A1215]/70">
+                    500 ml · medio litro
+                  </p>
+                </div>
               ))}
             </div>
           </div>
@@ -1054,6 +995,7 @@ export default function BookFlip() {
           No se pudo cargar el catálogo interactivo: {initError}
         </p>
       )}
+      <SoundManager pageFlipRef={flipRef} />
     </div>
   );
 }

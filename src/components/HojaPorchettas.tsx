@@ -40,7 +40,14 @@ function CarruselPorchetta({
   const indiceVisible = indiceActivo % imagenes.length;
 
   useEffect(() => {
-    if (videoVisible || imagenes.length < 2) return;
+    if (videoVisible) return;
+
+    if (videoSrc && imagenes.length === 1) {
+      const timeoutId = window.setTimeout(() => setVideoVisible(true), 4500);
+      return () => window.clearTimeout(timeoutId);
+    }
+
+    if (imagenes.length < 2) return;
 
     const intervalId = window.setInterval(() => {
       setIndiceActivo((indice) => (indice + 1) % imagenes.length);
@@ -50,28 +57,20 @@ function CarruselPorchetta({
   }, [imagenes.length, videoVisible]);
 
   return (
-    <div className="relative mb-2 h-44 min-h-[170px] w-full shrink-0 overflow-hidden rounded-lg border border-[#C9A227]/60 bg-[#4A1215]/10 sm:h-52">
+    <div className="relative mb-2 h-36 min-h-[150px] w-full shrink-0 overflow-hidden rounded-lg border border-[#C9A227]/60 bg-[#4A1215]/10 sm:h-44">
       {videoVisible && videoSrc ? (
-        <>
-          <video
-            src={publicAsset(videoSrc)}
-            poster={videoPoster ? publicAsset(videoPoster) : undefined}
-            title={`Video de ${nombre}`}
-            controls
-            playsInline
-            preload="metadata"
-            className="absolute inset-0 h-full w-full object-cover"
-            onEnded={() => setVideoVisible(false)}
-          />
-          <button
-            type="button"
-            aria-label={`Volver a las fotos de ${nombre}`}
-            onClick={() => setVideoVisible(false)}
-            className="absolute right-2 top-2 rounded-full bg-[#4A1215]/90 px-2.5 py-1 text-[10px] font-bold text-[#EAE2D6] shadow sm:text-xs"
-          >
-            Fotos
-          </button>
-        </>
+        <video
+          src={publicAsset(videoSrc)}
+          poster={videoPoster ? publicAsset(videoPoster) : undefined}
+          title={`Video de ${nombre}`}
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls={false}
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       ) : (
         <>
           {imagenes.map((imagen, indice) => (
@@ -102,16 +101,6 @@ function CarruselPorchetta({
               )}
             </div>
           ))}
-          {videoSrc && (
-            <button
-              type="button"
-              aria-label={`Reproducir video de ${nombre}`}
-              onClick={() => setVideoVisible(true)}
-              className="absolute right-2 top-2 rounded-full bg-[#4A1215]/90 px-2.5 py-1 text-[10px] font-bold text-[#EAE2D6] shadow sm:text-xs"
-            >
-              ▶ Video
-            </button>
-          )}
         </>
       )}
     </div>
