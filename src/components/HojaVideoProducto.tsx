@@ -39,7 +39,7 @@ export default function HojaVideoProducto({
             loop
             playsInline
             controls={false}
-            preload="metadata"
+            preload="auto"
             onLoadedMetadata={(event) => {
               event.currentTarget.playbackRate = 0.75;
             }}

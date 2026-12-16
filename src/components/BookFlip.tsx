@@ -3,13 +3,12 @@ import type { PageFlip as PageFlipInstance, SizeType } from "page-flip";
 import { branding } from "../data/branding";
 import { contacto } from "../data/contacto";
 import { productos } from "../data/productos";
-import ProductCard from "./ProductCard";
-import HojaExplicativa from "./HojaExplicativa";
 import HojaPorchettas from "./HojaPorchettas";
 import HojaProductoEstrella from "./HojaProductoEstrella";
 import HojaVideoProducto from "./HojaVideoProducto";
 import HojaVideoAuto from "./HojaVideoAuto";
 import HojaPavos from "./HojaPavos";
+import HojaTarrinaPavo from "./HojaTarrinaPavo";
 import SoundManager from "./SoundManager";
 import {
   FacebookIcon,
@@ -100,6 +99,7 @@ export default function BookFlip() {
   const pavos = productos.filter(
     (product) => product.categoria === "Pavo Estilo FriCarnes"
   );
+  const tarrinaPavo = pavos[2];
   const piernas = productos.filter(
     (product) => product.categoria === "Pierna de Cerdo"
   );
@@ -113,8 +113,8 @@ export default function BookFlip() {
   const waLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
     "Hola, quiero más información o separar mi cartilla navideña de FriCarnes Gourmet."
   )}`;
-  const piernaWaLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
-    "Hola FriCarnes Gourmet, quisiera consultar el precio oficial de hoy de la Pierna de Cerdo (8–10 kg) y el servicio de marinado + horneado."
+  const pedidoWaLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
+    "¡Hola FriCarnes Gourmet! Vi su catálogo navideño y me interesa hacer un pedido. ¿Me ayudan con más información?"
   )}`;
   const socialHotspots = [
     {
@@ -189,20 +189,20 @@ export default function BookFlip() {
 
         pageFlip = new PageFlip(bookElement, {
           width: 450,
-          height: 675,
+          height: 650,
           size: "stretch" as SizeType,
           minWidth: 280,
           maxWidth: 450,
           minHeight: 420,
-          maxHeight: 675,
+          maxHeight: 650,
           autoSize: true,
           showCover: false,
-          maxShadowOpacity: 0.75,
+          maxShadowOpacity: 0.65,
           drawShadow: true,
-          flippingTime: 950,
+          flippingTime: portraitQuery.matches ? 650 : 900,
           usePortrait: portraitQuery.matches,
           mobileScrollSupport: true,
-          swipeDistance: 25,
+          swipeDistance: 20,
           showPageCorners: false,
           disableFlipByClick: true,
           startZIndex: 0,
@@ -304,7 +304,7 @@ export default function BookFlip() {
         <div
           ref={bookRef}
           className="relative mx-auto w-full"
-          style={{ height: "min(82vh, 675px)" }}
+          style={{ height: "min(82vh, 650px)" }}
           onMouseDownCapture={stopPageFlipForInteractiveTarget}
           onTouchStartCapture={stopPageFlipForInteractiveTarget}
           onClickCapture={(event) => {
@@ -488,6 +488,8 @@ export default function BookFlip() {
 
           <HojaPavos productos={pavos} />
 
+          {tarrinaPavo && <HojaTarrinaPavo producto={tarrinaPavo} />}
+
           <HojaVideoAuto
             titulo="Pavita Estilo FriCarnes"
             subtitulo="Marinada y horneada lista para tu mesa."
@@ -504,59 +506,53 @@ export default function BookFlip() {
             nota="Pavo listo para servir · FriCarnes Gourmet"
           />
 
-          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
-            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
-              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
-                Pierna de Cerdo Estilo FriCarnes
-              </span>
-              <span className="font-display text-lg font-bold text-[#C9A227]">
-                03
-              </span>
-            </div>
-            <p className="mb-2 text-[10px] text-[#4A1215]/75">
-              Pierna de 8 a 10 kg. Consulta el precio por libra del día; el servicio de marinado y horneado cuesta $50 adicionales.
-            </p>
-            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 gap-3">
-              {piernas.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  producto={product}
-                  index={productos.indexOf(product)}
-                  variant="hero"
-                />
-              ))}
-            </div>
-            <a
-              href={piernaWaLink}
-              target="_blank"
-              rel="noreferrer"
-              className="pointer-events-auto relative z-30 mt-2 inline-flex shrink-0 items-center justify-center rounded-full bg-[#25D366] px-4 py-2 text-center text-[10px] font-bold text-white shadow-md transition hover:bg-[#1ebe5b] sm:text-xs"
-            >
-              💬 Consultar precio de hoy por WhatsApp
-            </a>
-          </div>
+          {piernas[0] && (
+            <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-4 text-[#4A1215]">
+              <div className="pointer-events-none absolute inset-2 border border-[#4A1215]/15" />
+              <div className="relative z-10 shrink-0">
+                <span className="text-xs font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+                  Pierna de Cerdo Estilo FriCarnes
+                </span>
+                <h2 className="mt-1 font-display text-2xl text-[#4A1215]">
+                  {piernas[0].nombre}
+                </h2>
+                <p className="mt-1 text-sm text-[#4A1215]/85">
+                  Consulta el valor de hoy en FriCarnes Gourmet según el peso
+                  de la pieza.
+                </p>
+              </div>
 
-          <HojaExplicativa
-            numero="03B"
-            titulo="¿Cómo funciona la Pierna de Cerdo?"
-            subtitulo="Elige tu pierna de cerdo y súmale el servicio completo de marinado y horneado."
-            colorFondo="vino"
-            bloques={[
-              {
-                titulo: "Pierna de Cerdo (8–10 kg)",
-                detalle:
-                  "El precio por libra varía según la oferta y demanda de la fecha. Consulta el precio oficial del día.",
-                precio: "Consultar",
-              },
-              {
-                titulo: "Servicio de Marinado + Horneado",
-                detalle:
-                  "La preparamos y horneamos para que llegue lista a tu mesa.",
-                precio: "+$50",
-              },
-            ]}
-            notaFinal="💡 Consulta por WhatsApp el precio oficial de la libra para el día de tu pedido. El servicio de marinado y horneado se suma como adicional."
-          />
+              <div className="relative z-10 my-2 min-h-0 flex-1 overflow-hidden rounded-xl border-2 border-[#C9A227]/60 shadow-md">
+                <img
+                  src={publicAsset(piernas[0].imagen)}
+                  alt={piernas[0].nombre}
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="relative z-10 rounded-xl border border-[#C9A227]/40 bg-[#F5EFE6] p-3">
+                <p className="text-sm leading-relaxed text-[#4A1215]">
+                  Exquisita pierna de cerdo marinada con una combinación de
+                  especias y aliños tradicionales que le aportan un sabor
+                  intenso, aromático y equilibrado.
+                </p>
+                <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-[#4A1215]/15 pt-2">
+                  <span className="text-[11px] font-bold text-[#4A1215]/80 uppercase">
+                    Servicio marinado + horneado
+                  </span>
+                  <span className="whitespace-nowrap font-display text-xl font-bold text-[#C9A227]">
+                    +$50 adicional
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] text-[#4A1215]/70 italic">
+                  El precio total de la pierna se confirma en el local según el
+                  peso y la fecha.
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
@@ -570,14 +566,38 @@ export default function BookFlip() {
             <p className="mb-2 text-[10px] text-[#4A1215]/75">
               Porciones compactas ideales para 1 a 2 personas.
             </p>
-            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-2 sm:grid-cols-2 sm:grid-rows-1">
+            <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
               {bandejitas.map((product) => (
-                <ProductCard
+                <article
                   key={product.id}
-                  producto={product}
-                  index={productos.indexOf(product)}
-                  variant="hero"
-                />
+                  className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-[#C9A227]/50 bg-[#F5EFE6]"
+                >
+                  <div className="relative min-h-0 flex-1 overflow-hidden">
+                    <img
+                      src={publicAsset(product.imagen)}
+                      alt={product.nombre}
+                      loading="eager"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="shrink-0 p-2.5">
+                    <h3 className="font-display text-sm font-bold text-[#4A1215]">
+                      {product.nombre}
+                    </h3>
+                    <p className="mt-1 text-[10px] leading-snug text-black/75">
+                      {product.descripcion}
+                    </p>
+                    <div className="mt-1.5 flex items-baseline justify-between gap-1 border-t border-[#4A1215]/15 pt-1.5">
+                      <span className="text-[9px] font-bold text-[#4A1215]/75 uppercase">
+                        {product.peso}
+                      </span>
+                      <span className="font-display text-lg font-bold text-[#4A1215]">
+                        {product.precio}
+                      </span>
+                    </div>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
@@ -637,6 +657,8 @@ export default function BookFlip() {
               <img
                 src={publicAsset("/productos/referencia-salsas.png")}
                 alt="Salsas navideñas de FriCarnes Gourmet"
+                loading="eager"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -953,17 +975,17 @@ export default function BookFlip() {
             </div>
 
             <div className="order-contact-footer relative z-20 shrink-0 space-y-0.5 text-center">
-              <p className="order-contact-question whitespace-nowrap text-[6px] text-[#EAE2D6]/90 sm:text-[10px]">
-                ¿Deseas más información o separar tu cartilla navideña?
+              <p className="order-contact-question text-[7px] text-[#EAE2D6]/90 sm:text-[10px]">
+                ¿Te interesó algún producto?
               </p>
               <a
-                href={waLink}
+                href={pedidoWaLink}
                 target="_blank"
                 rel="noreferrer"
-                className="order-contact-button pointer-events-auto relative z-30 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#F5D77A] bg-gradient-to-r from-[#C9A227] via-[#F5D77A] to-[#C9A227] py-1.5 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-[0_0_30px_rgba(201,162,39,0.6)] transition hover:from-[#F5D77A] hover:to-[#C9A227] sm:py-2.5 sm:text-xs"
+                className="order-contact-button pointer-events-auto relative z-30 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#F5D77A] bg-gradient-to-r from-[#C9A227] via-[#F5D77A] to-[#C9A227] px-2 py-1.5 text-center text-[9px] leading-tight font-bold tracking-wide text-[#4A1215] uppercase shadow-[0_0_30px_rgba(201,162,39,0.6)] transition hover:from-[#F5D77A] hover:to-[#C9A227] sm:py-2.5 sm:text-xs"
               >
                 <span>💬</span>
-                Escríbenos por WhatsApp
+                ¿Te interesó algún producto? Pregunta ya y no te quedes sin el tuyo
               </a>
               <p className="order-contact-credit text-[7px] tracking-[0.2em] text-[#EAE2D6]/60 uppercase sm:text-[8px]">
                 FriCarnes Gourmet · Guayaquil · {branding.anio}
@@ -995,7 +1017,7 @@ export default function BookFlip() {
           No se pudo cargar el catálogo interactivo: {initError}
         </p>
       )}
-      <SoundManager pageFlipRef={flipRef} />
+      <SoundManager />
     </div>
   );
 }

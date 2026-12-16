@@ -41,7 +41,7 @@ export default function HojaVideoAuto({
             loop
             playsInline
             controls={false}
-            preload="metadata"
+            preload="auto"
             className="h-full w-full object-cover"
           />
         </div>

@@ -108,6 +108,8 @@ body {
 
 .stf__item {
   backface-visibility: hidden;
+  will-change: transform;
+  transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.35, 1);
 }
 
 .stf__item--flipping::after {

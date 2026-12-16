@@ -29,6 +29,8 @@ export default function ProductCard({
         <img
           src={publicAsset(producto.imagen)}
           alt={producto.nombre}
+          loading="eager"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           onError={(event) => {
             const fallback =

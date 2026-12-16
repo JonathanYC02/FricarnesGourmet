@@ -62,6 +62,8 @@ export default function HojaProductoEstrella({
             key={imagen.src}
             src={publicAsset(imagen.src)}
             alt={imagen.alt}
+            loading="eager"
+            decoding="async"
             aria-hidden={indice !== indiceVisible}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${
               indice === indiceVisible ? "opacity-100" : "opacity-0"

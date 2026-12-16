@@ -68,7 +68,7 @@ function CarruselPorchetta({
           loop
           playsInline
           controls={false}
-          preload="metadata"
+          preload="auto"
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
@@ -84,6 +84,8 @@ function CarruselPorchetta({
               <img
                 src={publicAsset(imagen.src)}
                 alt={`${nombre}${imagen.etiqueta ? `: ${imagen.etiqueta}` : ""}`}
+                loading="eager"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover"
                 onError={(event) => {
                   const fallback =
