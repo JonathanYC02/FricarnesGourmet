@@ -778,9 +778,6 @@ export default function BookFlip() {
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
-                <div className="pointer-events-none absolute top-[38%] left-[42%] z-30 rounded border border-[#C9A227] bg-white px-2 py-0.5 text-[9px] font-bold text-[#4A1215] shadow">
-                  FriCarnes Gourmet
-                </div>
               </div>
 
               <div className="flex flex-col gap-1 border-t border-[#C9A227]/40 bg-[#EAE2D6] px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between">
@@ -880,10 +877,14 @@ export default function BookFlip() {
           <div className="book-page relative flex h-full w-full flex-col items-center justify-center overflow-hidden border border-[#C9A227]/30 bg-[#4A1215] p-8 text-center text-[#EAE2D6]">
             <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/45" />
             <div className="relative z-10">
-              <div className="mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full border border-[#C9A227]/70">
-                <span className="font-display text-5xl font-bold text-[#C9A227]">
-                  FG
-                </span>
+              <div className="mx-auto mb-4 h-28 w-28 overflow-hidden rounded-full border border-[#C9A227]/70">
+                <img
+                  src={publicAsset("/marca/logo-original.jpg")}
+                  alt="Logo original de FriCarnes Gourmet"
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
               </div>
               <h2 className="font-display text-3xl text-[#C9A227]">
                 Gracias por elegirnos

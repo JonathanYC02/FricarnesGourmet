@@ -5,8 +5,8 @@ export default function SoundManager() {
   useEffect(() => {
     const intro = new Audio(publicAsset("/audio/background-music.mp3"));
     intro.loop = true;
-    intro.volume = 0.2;
-    intro.playbackRate = 0.85;
+    intro.volume = 0.1;
+    intro.playbackRate = 0.75;
 
     const playIntro = () => void intro.play().catch(() => {});
 
