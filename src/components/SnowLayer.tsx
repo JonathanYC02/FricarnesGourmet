@@ -113,7 +113,7 @@ export default function SnowLayer({ density = 220 }: { density?: number }) {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-[9999]"
+      className="pointer-events-none fixed inset-0 z-[5]"
       aria-hidden="true"
     />
   );

@@ -1,9 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import type { PageFlip as PageFlipInstance, SizeType } from "page-flip";
+import { branding } from "../data/branding";
+import { contacto } from "../data/contacto";
+import { productos } from "../data/productos";
 import ProductCard from "./ProductCard";
-import type { Producto } from "../data/productos";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  TikTokIcon,
+} from "./RedesIconos";
+import {
+  CoronaLaurel,
+  Destellos,
+  MarcoOrnamental,
+  MoñoNavidad,
+} from "./OrnamentoNavidad";
+import { publicAsset } from "../publicAsset";
 
-const PRODUCTS_PER_PAGE = 4;
+const INTERACTIVE_PAGE_SELECTOR =
+  "a, button, input, select, textarea, iframe, video, audio, [contenteditable='true'], .product-card__details";
 
 function destroyPageFlip(
   pageFlip: PageFlipInstance,
@@ -23,83 +38,213 @@ function destroyPageFlip(
   }
 }
 
-export default function BookFlip({ productos }: { productos: Producto[] }) {
+function isInteractivePageTarget(target: EventTarget | null) {
+  return (
+    target instanceof Element &&
+    target.closest(INTERACTIVE_PAGE_SELECTOR) !== null
+  );
+}
+
+function stopPageFlipForInteractiveTarget(event: {
+  target: EventTarget | null;
+  stopPropagation: () => void;
+}) {
+  if (isInteractivePageTarget(event.target)) {
+    event.stopPropagation();
+  }
+}
+
+function navigatePage(
+  direction: "previous" | "next",
+  pageFlip: PageFlipInstance | null
+) {
+  if (!pageFlip) return;
+
+  const settings = pageFlip.getSettings();
+  const clickLock = settings.disableFlipByClick;
+  // The library applies this lock to its programmatic flip controls too.
+  settings.disableFlipByClick = false;
+
+  try {
+    if (direction === "previous") {
+      pageFlip.flipPrev();
+    } else {
+      pageFlip.flipNext();
+    }
+  } finally {
+    settings.disableFlipByClick = clickLock;
+  }
+}
+
+function formatShortDate(value: string) {
+  const [day, month] = value.split(" de ");
+  if (!day || !month) return value.toUpperCase();
+  return `${day} ${month.slice(0, 3).toUpperCase()}`;
+}
+
+export default function BookFlip() {
   const bookRef = useRef<HTMLDivElement | null>(null);
   const flipRef = useRef<PageFlipInstance | null>(null);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(1);
+  const [avisoIdx, setAvisoIdx] = useState(0);
   const [initError, setInitError] = useState<string | null>(null);
-  const paginasProductos: Producto[][] = [];
 
-  for (let index = 0; index < productos.length; index += PRODUCTS_PER_PAGE) {
-    paginasProductos.push(productos.slice(index, index + PRODUCTS_PER_PAGE));
-  }
+  const preelaborados = productos.filter(
+    (product) => product.categoria === "Preelaborado"
+  );
+  const pavos = productos.filter(
+    (product) => product.categoria === "Pavo Estilo FriCarnes"
+  );
+  const piernas = productos.filter(
+    (product) => product.categoria === "Pierna de Cerdo"
+  );
+  const bandejitas = productos.filter(
+    (product) => product.categoria === "Bandejitas"
+  );
+  const salsas = productos.filter(
+    (product) => product.categoria === "Salsas Navideñas"
+  );
+
+  const waLink = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(
+    "Hola, quiero más información o separar mi cartilla navideña de FriCarnes Gourmet."
+  )}`;
+  const socialHotspots = [
+    {
+      label: "Instagram",
+      href: contacto.redes.instagram,
+      left: "32.5%",
+      width: "4.5%",
+    },
+    {
+      label: "Facebook",
+      href: contacto.redes.facebook,
+      left: "36.8%",
+      width: "4.5%",
+    },
+    {
+      label: "TikTok",
+      href: contacto.redes.tiktok,
+      left: "41.2%",
+      width: "4.5%",
+    },
+    {
+      label: "Síguenos en redes",
+      href: contacto.redes.instagram,
+      left: "46.5%",
+      width: "20%",
+    },
+  ];
+
+  useEffect(() => {
+    if (branding.avisosMarketing.length < 2) return;
+
+    const intervalId = window.setInterval(() => {
+      setAvisoIdx((current) => (current + 1) % branding.avisosMarketing.length);
+    }, 4500);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
+    let initVersion = 0;
     let pageFlip: PageFlipInstance | null = null;
     let bookElement: HTMLDivElement | null = null;
     let pages: HTMLElement[] = [];
-    setInitError(null);
+    const portraitQuery = window.matchMedia("(max-width: 767px)");
 
     const initialize = async () => {
+      const version = ++initVersion;
+      const currentPageIndex = pageFlip?.getCurrentPageIndex() ?? 0;
+
       try {
         const { PageFlip } = await import("page-flip");
-        bookElement = bookRef.current;
-        if (!mounted || !bookElement) return;
+        if (!mounted || version !== initVersion) return;
 
-        pages = Array.from(bookElement.querySelectorAll<HTMLElement>(".book-page"));
+        if (pageFlip && bookElement) {
+          if (flipRef.current === pageFlip) {
+            flipRef.current = null;
+          }
+          destroyPageFlip(pageFlip, bookElement, pages);
+          pageFlip = null;
+        }
+
+        bookElement = bookRef.current;
+        if (!bookElement) return;
+
+        pages = Array.from(
+          bookElement.querySelectorAll<HTMLElement>(".book-page")
+        );
         if (pages.length === 0) {
           throw new Error("No se encontraron páginas para inicializar el libro.");
         }
 
         pageFlip = new PageFlip(bookElement, {
-          width: 430,
-          height: 610,
+          width: 450,
+          height: 650,
           size: "stretch" as SizeType,
-          minWidth: 260,
-          maxWidth: 460,
-          minHeight: 380,
-          maxHeight: 640,
+          minWidth: 280,
+          maxWidth: 450,
+          minHeight: 420,
+          maxHeight: 650,
           autoSize: true,
           showCover: false,
-          maxShadowOpacity: 0.7,
+          maxShadowOpacity: 0.75,
           drawShadow: true,
           flippingTime: 950,
-          usePortrait: true,
+          usePortrait: portraitQuery.matches,
           mobileScrollSupport: true,
-          swipeDistance: 15,
-          showPageCorners: true,
-          disableFlipByClick: false,
+          swipeDistance: 25,
+          showPageCorners: false,
+          disableFlipByClick: true,
+          startZIndex: 0,
+          clickEventForward: false,
         });
 
-        pageFlip.on("flip", (event) => {
+        const initializedFlip = pageFlip;
+        initializedFlip.on("flip", (event) => {
           if (typeof event.data === "number") {
             setPage(Math.min(pages.length, Math.max(1, event.data + 1)));
           }
         });
-        pageFlip.loadFromHTML(pages);
-        flipRef.current = pageFlip;
+        initializedFlip.loadFromHTML(pages);
+        if (currentPageIndex > 0) {
+          initializedFlip.turnToPage(currentPageIndex);
+        }
+        flipRef.current = initializedFlip;
         setTotal(pages.length);
-        setPage(pageFlip.getCurrentPageIndex() + 1);
+        setPage(initializedFlip.getCurrentPageIndex() + 1);
       } catch (error) {
         if (pageFlip && bookElement) {
+          if (flipRef.current === pageFlip) {
+            flipRef.current = null;
+          }
           destroyPageFlip(pageFlip, bookElement, pages);
           pageFlip = null;
         }
-        if (mounted) {
+        if (mounted && version === initVersion) {
           const message =
-            error instanceof Error ? error.message : "Error desconocido al cargar el libro.";
+            error instanceof Error
+              ? error.message
+              : "Error desconocido al cargar el libro.";
           setInitError(message);
         }
         console.error("No se pudo inicializar el libro interactivo.", error);
       }
     };
 
+    const handleBreakpointChange = () => {
+      void initialize();
+    };
+
+    portraitQuery.addEventListener("change", handleBreakpointChange);
     void initialize();
 
     return () => {
       mounted = false;
+      initVersion += 1;
+      portraitQuery.removeEventListener("change", handleBreakpointChange);
       if (flipRef.current === pageFlip) {
         flipRef.current = null;
       }
@@ -107,27 +252,25 @@ export default function BookFlip({ productos }: { productos: Producto[] }) {
         destroyPageFlip(pageFlip, bookElement, pages);
       }
     };
-  }, [productos]);
-
-  const progress = total > 0 ? Math.round((page / total) * 100) : 0;
+  }, []);
 
   return (
-    <div className="flex w-full flex-col items-center gap-4 px-2">
-      <div className="flex items-center justify-center gap-3 rounded-full border border-[#C9A227]/30 bg-[#5C1A1B]/90 px-4 py-1.5 text-xs text-[#F3EADB]/90 shadow-2xl backdrop-blur-xl">
+    <div className="relative flex w-full flex-col items-center gap-3 px-2">
+      <div className="flex items-center justify-center gap-3 rounded-full border border-[#C9A227]/30 bg-black/60 px-5 py-1.5 text-xs text-white/90 shadow-2xl backdrop-blur-xl">
         <button
           type="button"
-          onClick={() => flipRef.current?.flipPrev()}
+          onClick={() => navigatePage("previous", flipRef.current)}
           className="px-2 transition hover:text-[#C9A227]"
           aria-label="Página anterior"
         >
           ◀
         </button>
-        <span className="min-w-[90px] text-center text-[11px] font-semibold tracking-widest tabular-nums text-[#C9A227]">
-          {progress}% · {page}/{total}
+        <span className="min-w-[64px] text-center text-[11px] font-semibold tracking-[0.25em] text-[#C9A227] tabular-nums">
+          {page} / {total}
         </span>
         <button
           type="button"
-          onClick={() => flipRef.current?.flipNext()}
+          onClick={() => navigatePage("next", flipRef.current)}
           className="px-2 transition hover:text-[#C9A227]"
           aria-label="Página siguiente"
         >
@@ -135,144 +278,650 @@ export default function BookFlip({ productos }: { productos: Producto[] }) {
         </button>
       </div>
 
-      <div className="relative flex w-full max-w-[960px] items-center justify-center">
-        <div className="pointer-events-none absolute -bottom-6 left-1/2 h-10 w-[80%] -translate-x-1/2 rounded-full bg-black/70 blur-2xl" />
+      {branding.avisosMarketing.length > 0 && (
+        <div
+          aria-live="polite"
+          className="relative z-40 flex max-w-[92vw] items-center gap-1.5 rounded-full border-2 border-[#C9A227] bg-gradient-to-r from-[#7B1E1E] via-[#4A1215] to-[#7B1E1E] px-3 py-1 text-center text-[10px] leading-tight font-bold text-[#EAE2D6] shadow-[0_0_20px_rgba(201,162,39,0.5)] backdrop-blur-md sm:px-5 sm:py-1.5 sm:text-sm"
+        >
+          <span className="shrink-0">⏳</span>
+          <span className="min-w-0 flex-1 truncate">
+            {branding.avisosMarketing[avisoIdx]}
+          </span>
+          <span className="shrink-0 text-[#C9A227]">✨</span>
+        </div>
+      )}
+
+      <div className="relative mt-2 flex w-full max-w-[960px] items-center justify-center overflow-hidden px-1">
+        <div className="pointer-events-none absolute -bottom-6 left-1/2 h-10 w-[80%] -translate-x-1/2 rounded-full bg-black/80 blur-2xl" />
+
         <div
           ref={bookRef}
           className="relative mx-auto w-full"
-          style={{ height: "min(72vh, 630px)" }}
+          style={{ height: "min(75vh, 640px)" }}
+          onMouseDownCapture={stopPageFlipForInteractiveTarget}
+          onTouchStartCapture={stopPageFlipForInteractiveTarget}
+          onClickCapture={(event) => {
+            const pageFlip = flipRef.current;
+            const target = event.target;
+            if (
+              !pageFlip?.getSettings().usePortrait ||
+              isInteractivePageTarget(target)
+            ) {
+              return;
+            }
+
+            const bounds = bookRef.current?.getBoundingClientRect();
+            if (!bounds) return;
+            const isLeftSide =
+              event.clientX < bounds.left + bounds.width / 2;
+            const verticalPosition =
+              (event.clientY - bounds.top) / bounds.height;
+            // PageFlip handles right-side corner taps natively.
+            if (
+              !isLeftSide &&
+              (verticalPosition <= 0.27 || verticalPosition >= 0.73)
+            ) {
+              return;
+            }
+
+            event.stopPropagation();
+            navigatePage(
+              isLeftSide ? "previous" : "next",
+              pageFlip
+            );
+          }}
         >
-          <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#5C1A1B]/20 bg-[#F3EADB] p-7 text-[#5C1A1B]">
-            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/45" />
+          <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/30 bg-[#4A1215] p-8 text-[#EAE2D6]">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/50" />
             <div className="relative z-10 my-auto text-center">
-              <p className="text-[10px] font-bold tracking-[0.35em] text-[#5C1A1B] uppercase">
-                Fricarnes Gourmet
-              </p>
-              <div className="my-4 text-5xl">🎄🥩</div>
-              <h2 className="font-display text-3xl leading-tight text-[#5C1A1B]">
-                La Excelencia
-                <br />
-                en tu Mesa
-              </h2>
-              <div className="mx-auto my-4 h-px w-12 bg-[#C9A227]" />
-              <p className="mx-auto max-w-[85%] text-xs leading-relaxed text-black/65">
-                Selección premium de carnes, pollos y embutidos artesanales para
-                una Navidad inolvidable.
-              </p>
-            </div>
-            <div className="relative z-10 text-center text-[9px] tracking-[0.3em] text-[#5C1A1B]/50 uppercase">
-              Edición Especial 2026
-            </div>
-          </div>
-
-          <div className="book-page relative h-full w-full overflow-hidden border border-[#5C1A1B]/20 bg-[#F3EADB] text-[#5C1A1B] shadow-2xl">
-            <div className="pointer-events-none absolute inset-3 z-20 border border-[#C9A227]/40 sm:inset-4" />
-            <div className="absolute inset-x-5 top-8 bottom-32 overflow-hidden sm:inset-x-8 sm:top-10 sm:bottom-36">
-              <img
-                src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop"
-                alt="Carnes premium"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#2b0d0e] via-transparent to-black/30" />
-              <span className="absolute top-3 left-3 font-display text-6xl font-bold text-[#C9A227] drop-shadow-lg">
-                26
+              <span className="text-[10px] font-bold tracking-[0.35em] text-[#C9A227] uppercase">
+                Edición Navideña {branding.anio}
               </span>
-              <span className="absolute top-4 right-4 text-[9px] tracking-[0.3em] text-white/85 uppercase">
-                Edición Navideña
-              </span>
-            </div>
-            <div className="absolute right-6 bottom-5 left-6 z-30 border-l-4 border-[#C9A227] bg-[#5C1A1B] p-4 text-[#F3EADB] shadow-2xl">
-              <p className="text-[9px] font-bold tracking-[0.3em] text-[#C9A227] uppercase">
-                Fricarnes Gourmet
-              </p>
-              <h1 className="mt-1 font-display text-3xl leading-none text-[#F3EADB]">
-                CATÁLOGO NAVIDEÑO
+              <h1 className="mt-3 font-display text-3xl leading-tight text-[#C9A227] sm:text-4xl">
+                {branding.eslogan}
               </h1>
+              <div className="mx-auto my-4 h-px w-14 bg-[#C9A227]" />
+              <p className="mx-auto max-w-[90%] text-sm leading-relaxed text-[#EAE2D6]/85">
+                {branding.fraseNavidad}
+              </p>
+            </div>
+            <div className="relative z-10 text-center text-[9px] tracking-[0.3em] text-[#EAE2D6]/60 uppercase">
+              {branding.nombre}
             </div>
           </div>
 
-          {paginasProductos.map((grupo, pageIndex) => (
-            <div
-              key={pageIndex}
-              className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden border border-[#5C1A1B]/20 bg-[#F3EADB] p-3 sm:p-4"
-            >
-              <div className="mb-2.5 flex shrink-0 items-center justify-between border-b border-[#5C1A1B]/20 pb-1.5">
-                <span className="text-[9px] font-bold tracking-[0.3em] text-[#5C1A1B] uppercase">
-                  Selección Premium
-                </span>
-                <span className="font-display text-lg font-bold text-[#C9A227]">
-                  {String(pageIndex + 1).padStart(2, "0")}
-                </span>
-              </div>
+          <div className="book-page relative h-full w-full overflow-hidden border-0 bg-[#4A1215] p-0">
+            <img
+              src={publicAsset("/marca/portada-hoja-2.png")}
+              alt="Portada navideña FriCarnes Gourmet con pedidos por WhatsApp, redes sociales y ubicación en Google Maps"
+              className="absolute inset-0 h-full w-full object-cover"
+              draggable={false}
+            />
 
-              <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2 sm:grid-cols-3">
-                {grupo[0] && (
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Pedir por WhatsApp a FriCarnes Gourmet"
+              className="pointer-events-auto absolute z-30 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#C9A227]"
+              style={{ left: "3%", top: "91%", width: "26%", height: "8%" }}
+              onMouseDownCapture={(event) => event.stopPropagation()}
+              onTouchStartCapture={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+            />
+
+            {socialHotspots.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Abrir ${social.label} de FriCarnes Gourmet`}
+                className="pointer-events-auto absolute z-30 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#C9A227]"
+                style={{
+                  left: social.left,
+                  top: "91%",
+                  width: social.width,
+                  height: "8%",
+                }}
+                onMouseDownCapture={(event) => event.stopPropagation()}
+                onTouchStartCapture={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+              />
+            ))}
+
+            <a
+              href={contacto.mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Abrir ubicación de FriCarnes Gourmet en Google Maps"
+              className="pointer-events-auto absolute z-30 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#C9A227]"
+              style={{ left: "68%", top: "91%", width: "30%", height: "8%" }}
+              onMouseDownCapture={(event) => event.stopPropagation()}
+              onTouchStartCapture={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+            />
+          </div>
+
+          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
+            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
+                Preelaborados Navideños
+              </span>
+              <span className="font-display text-lg font-bold text-[#C9A227]">
+                01
+              </span>
+            </div>
+            <p className="mb-2 text-[10px] text-[#4A1215]/75">
+              Compra tu preelaborado directamente en el local. Valores
+              aproximados: se debe verificar el peso de la proteína.
+            </p>
+            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-3 gap-2.5 sm:grid-cols-2 sm:grid-rows-2">
+              {preelaborados.slice(0, 2).map((product) => (
+                <ProductCard
+                  key={product.id}
+                  producto={product}
+                  index={productos.indexOf(product)}
+                  variant="large"
+                />
+              ))}
+              <div className="col-span-1 min-h-0 sm:col-span-2">
+                {preelaborados[2] && (
                   <ProductCard
-                    producto={grupo[0]}
-                    index={pageIndex * PRODUCTS_PER_PAGE}
-                    variant="hero"
-                  />
-                )}
-                {grupo[1] && (
-                  <ProductCard
-                    producto={grupo[1]}
-                    index={pageIndex * PRODUCTS_PER_PAGE + 1}
+                    producto={preelaborados[2]}
+                    index={productos.indexOf(preelaborados[2])}
                     variant="medium"
                   />
                 )}
-                {grupo[3] && (
-                  <div className="col-span-1 row-span-1 min-h-0">
-                    <ProductCard
-                      producto={grupo[3]}
-                      index={pageIndex * PRODUCTS_PER_PAGE + 3}
-                      variant="small"
-                    />
-                  </div>
-                )}
-                {grupo[2] && (
-                  <div className="col-span-1 row-span-1 min-h-0 sm:col-span-2">
-                    <ProductCard
-                      producto={grupo[2]}
-                      index={pageIndex * PRODUCTS_PER_PAGE + 2}
-                      variant="large"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-1.5 shrink-0 text-right text-[8px] tracking-[0.25em] text-[#5C1A1B]/50 uppercase">
-                Fricarnes Gourmet · Navidad 2026
               </div>
             </div>
-          ))}
+          </div>
 
-          <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/30 bg-[#5C1A1B] p-7 text-[#F3EADB]">
-            <div className="text-center">
-              <span className="text-3xl">🎄✨</span>
-              <h3 className="mt-2 font-display text-2xl text-[#C9A227]">
-                ¡Felices Fiestas!
-              </h3>
-              <p className="mt-1 text-xs text-[#F3EADB]/80">
-                Gracias por elegir Fricarnes Gourmet
+          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-3 text-[#EAE2D6] sm:p-4">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
+
+            <div className="relative z-10 shrink-0 pt-1 text-center">
+              <h2 className="font-display text-xl leading-tight text-[#C9A227] sm:text-2xl">
+                El corte terminado
+              </h2>
+              <p className="mt-1 text-[9px] text-[#EAE2D6]/80 sm:text-[11px]">
+                Proteína preparada y cortada por la mitad.
               </p>
             </div>
-            <div className="space-y-2.5 rounded-xl border border-[#C9A227]/30 bg-black/20 p-5 text-left text-xs">
-              <p>
-                <strong className="text-[#C9A227]">WhatsApp:</strong> +593 99 999 9999
-              </p>
-              <p>
-                <strong className="text-[#C9A227]">Ubicación:</strong> Quito, Ecuador
-              </p>
-              <p>
-                <strong className="text-[#C9A227]">Pago:</strong> Transferencia / Efectivo
-              </p>
+
+            <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center py-2">
+              <video
+                src={publicAsset("/videos/preelaborado-corte.mp4")}
+                poster={publicAsset("/videos/preelaborado-corte-poster.jpg")}
+                title="Preelaborado navideño cortado por la mitad"
+                className="pointer-events-auto relative z-20 h-full max-h-[500px] max-w-full rounded-xl border-2 border-[#C9A227] bg-black object-contain shadow-2xl"
+                controls
+                playsInline
+                preload="metadata"
+                onMouseDownCapture={(event) => event.stopPropagation()}
+                onTouchStartCapture={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+              >
+                Tu navegador no admite la reproducción de video.
+              </video>
             </div>
-            <p className="text-center text-[9px] tracking-[0.25em] text-[#F3EADB]/60 uppercase">
-              Catálogo Digital · 2026
+
+            <p className="relative z-10 shrink-0 pb-1 text-center text-[8px] tracking-[0.15em] text-[#EAE2D6]/60 uppercase sm:text-[9px]">
+              Proteína lista para servir · FriCarnes Gourmet
             </p>
+          </div>
+
+          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
+            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
+                Pavo Estilo FriCarnes Gourmet
+              </span>
+              <span className="font-display text-lg font-bold text-[#C9A227]">
+                02
+              </span>
+            </div>
+            <p className="mb-2 text-[10px] text-[#4A1215]/75">
+              Pavo Mr. Pavo con servicio completo de marinado y horneado.
+            </p>
+            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-3 gap-2.5 sm:grid-cols-2 sm:grid-rows-2">
+              {pavos.slice(0, 2).map((product) => (
+                <ProductCard
+                  key={product.id}
+                  producto={product}
+                  index={productos.indexOf(product)}
+                  variant="large"
+                />
+              ))}
+              <div className="col-span-1 min-h-0 sm:col-span-2">
+                {pavos[2] && (
+                  <ProductCard
+                    producto={pavos[2]}
+                    index={productos.indexOf(pavos[2])}
+                    variant="medium"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="book-page relative flex h-full w-full flex-col items-center overflow-hidden border border-[#C9A227]/50 bg-gradient-to-b from-[#4A1215] via-[#5C171A] to-[#351012] p-4 text-[#EAE2D6] sm:p-6">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/35" />
+
+            <div className="relative z-10 pt-2 text-center">
+              <span className="text-2xl" aria-hidden="true">
+                🎬✨
+              </span>
+              <h2 className="mt-1 font-display text-2xl leading-none text-[#C9A227] sm:text-3xl">
+                Vive la experiencia
+              </h2>
+              <p className="mt-1 text-[10px] text-[#EAE2D6]/80 sm:text-xs">
+                Así se prepara la Navidad en FriCarnes Gourmet
+              </p>
+            </div>
+
+            <div className="relative z-10 my-2 flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
+              <iframe
+                src={contacto.videoReelEmbedUrl}
+                title="Reel de FriCarnes Gourmet en Instagram"
+                className="pointer-events-auto relative z-20 h-full w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-[#C9A227] bg-black shadow-2xl"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <a
+              href={contacto.videoReelUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="pointer-events-auto relative z-30 mb-2 inline-flex items-center justify-center rounded-full border border-[#C9A227]/70 bg-[#C9A227] px-5 py-2 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-lg transition hover:bg-[#EAE2D6] sm:text-xs"
+            >
+              Abrir Reel en Instagram ↗
+            </a>
+            <p className="relative z-10 text-center text-[8px] tracking-[0.2em] text-[#EAE2D6]/55 uppercase">
+              FriCarnes Gourmet · Guayaquil
+            </p>
+          </div>
+
+          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
+            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
+                Pierna de Cerdo Estilo FriCarnes
+              </span>
+              <span className="font-display text-lg font-bold text-[#C9A227]">
+                03
+              </span>
+            </div>
+            <p className="mb-2 text-[10px] text-[#4A1215]/75">
+              Pierna de 8 a 10 kg con servicio de marinado y horneado.
+            </p>
+            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 gap-3">
+              {piernas.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  producto={product}
+                  index={productos.indexOf(product)}
+                  variant="hero"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
+            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
+                Bandejitas para Familias Pequeñas
+              </span>
+              <span className="font-display text-lg font-bold text-[#C9A227]">
+                04
+              </span>
+            </div>
+            <p className="mb-2 text-[10px] text-[#4A1215]/75">
+              Porciones compactas ideales para 1 a 2 personas.
+            </p>
+            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-2 sm:grid-cols-2 sm:grid-rows-1">
+              {bandejitas.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  producto={product}
+                  index={productos.indexOf(product)}
+                  variant="hero"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
+            <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
+                Salsas Navideñas
+              </span>
+              <span className="font-display text-lg font-bold text-[#C9A227]">
+                05
+              </span>
+            </div>
+            <h2 className="mb-1 shrink-0 font-display text-lg leading-tight text-[#4A1215] sm:text-xl">
+              Por un adicional de $10 llévate tu salsa navideña
+            </h2>
+            <p className="mb-3 shrink-0 text-[10px] text-[#4A1215]/75">
+              Tarrina de medio litro (500 ml) para untar o colocar sobre tu
+              proteína.
+            </p>
+            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-2.5 sm:grid-cols-2 sm:grid-rows-1 sm:gap-3">
+              {salsas.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  producto={product}
+                  index={productos.indexOf(product)}
+                  variant="hero"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border-2 border-[#C9A227]/70 bg-gradient-to-b from-[#4A1215] via-[#6B1A1D] to-[#4A1215] p-3 text-[#EAE2D6] sm:p-4">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/40" />
+            <div className="relative z-10 mt-1 text-center">
+              <span className="text-3xl sm:text-4xl">🎄⏳✨</span>
+              <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-[#C9A227] drop-shadow sm:text-5xl">
+                FECHAS LÍMITE
+              </h2>
+              <p className="mt-1 text-[9px] tracking-[0.2em] text-[#EAE2D6]/80 uppercase sm:mt-2 sm:text-xs">
+                ¡No dejes tu pedido para última hora!
+              </p>
+            </div>
+
+            <div className="relative z-10 my-auto space-y-2.5 sm:space-y-4">
+              <div className="rounded-2xl border-2 border-[#C9A227] bg-black/35 p-2.5 text-center shadow-[0_0_30px_rgba(201,162,39,0.35)] sm:p-4">
+                <p className="text-[9px] font-bold tracking-[0.2em] text-[#C9A227] uppercase sm:text-xs sm:tracking-[0.3em]">
+                  Pedidos para Navidad
+                </p>
+                <p className="mt-1 font-display text-4xl leading-none font-bold text-[#EAE2D6] sm:text-6xl">
+                  {formatShortDate(branding.fechas.navidad)}
+                </p>
+                <p className="mt-1 text-[9px] text-[#EAE2D6]/80 sm:text-xs">
+                  Último día para receptar tu pedido navideño
+                </p>
+              </div>
+
+              <div className="rounded-2xl border-2 border-[#C9A227] bg-black/35 p-2.5 text-center shadow-[0_0_30px_rgba(201,162,39,0.35)] sm:p-4">
+                <p className="text-[9px] font-bold tracking-[0.2em] text-[#C9A227] uppercase sm:text-xs sm:tracking-[0.3em]">
+                  Pedidos para Fin de Año
+                </p>
+                <p className="mt-1 font-display text-4xl leading-none font-bold text-[#EAE2D6] sm:text-6xl">
+                  {formatShortDate(branding.fechas.finDeAnio)}
+                </p>
+                <p className="mt-1 text-[9px] text-[#EAE2D6]/80 sm:text-xs">
+                  Último día para receptar pedidos del 31
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 space-y-1.5 text-center sm:space-y-2">
+              <p className="text-[9px] font-semibold text-[#EAE2D6]/90 sm:text-xs">
+                ¿Deseas más información o separar tu cartilla?
+              </p>
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noreferrer"
+                className="pointer-events-auto relative z-30 inline-block w-full rounded-full bg-[#C9A227] py-2 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-xl transition hover:bg-[#EAE2D6] sm:py-3 sm:text-sm"
+              >
+                Escríbenos por WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div className="book-page relative flex h-full w-full flex-col justify-between overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-3 text-[#4A1215] sm:p-5">
+            <div className="pointer-events-none absolute inset-2 border border-[#4A1215]/15" />
+
+            <div className="relative z-10">
+              <span className="text-[10px] font-bold tracking-[0.3em] text-[#C9A227] uppercase">
+                Visítanos y síguenos
+              </span>
+              <h2 className="mt-1 font-display text-2xl leading-none text-[#4A1215] sm:text-3xl">
+                Estamos cerca de ti
+              </h2>
+            </div>
+
+            <div className="relative z-10 my-1 overflow-hidden rounded-xl border-2 border-[#C9A227] bg-[#F5EFE6] shadow-xl sm:my-2">
+              <div className="pointer-events-none absolute top-2 left-2 z-20 h-4 w-4 border-t-2 border-l-2 border-[#4A1215]" />
+              <div className="pointer-events-none absolute top-2 right-2 z-20 h-4 w-4 border-t-2 border-r-2 border-[#4A1215]" />
+              <div className="pointer-events-none absolute bottom-2 left-2 z-20 h-4 w-4 border-b-2 border-l-2 border-[#4A1215]" />
+              <div className="pointer-events-none absolute right-2 bottom-2 z-20 h-4 w-4 border-r-2 border-b-2 border-[#4A1215]" />
+
+              <div className="flex items-center justify-between bg-[#4A1215] px-3 pt-2 pb-1 text-[#EAE2D6]">
+                <span className="text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+                  Croquis de ubicación
+                </span>
+                <span className="text-[9px] font-semibold">
+                  Guayaquil · Ecuador
+                </span>
+              </div>
+
+              <div className="h-36 w-full sm:h-52">
+                <iframe
+                  src={contacto.mapsEmbed}
+                  title="Ubicación FriCarnes Gourmet"
+                  className="pointer-events-auto relative z-20 h-full w-full border-0 saturate-[0.85] contrast-[1.05]"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1 border-t border-[#C9A227]/40 bg-[#EAE2D6] px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between">
+                <span className="break-words text-[8px] font-semibold text-[#4A1215]/80 sm:text-[9px]">
+                  📍 {contacto.direccion}
+                </span>
+                <a
+                  href={contacto.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pointer-events-auto relative z-30 shrink-0 whitespace-nowrap text-[9px] font-bold text-[#4A1215] underline"
+                >
+                  Abrir mapa ↗
+                </a>
+              </div>
+            </div>
+
+            <div className="relative z-10 rounded-lg border border-[#4A1215]/15 bg-[#4A1215]/5 p-2 sm:p-3">
+              <p className="mb-1.5 text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+                Horario de atención
+              </p>
+              <div className="space-y-1">
+                {contacto.horarios.map((horario) => (
+                  <div
+                    key={horario.dia}
+                    className="flex items-center justify-between gap-2 text-[9px] text-[#4A1215] sm:text-[10px]"
+                  >
+                    <span className="font-semibold">{horario.dia}</span>
+                    <span className="text-right text-[#4A1215]/80">
+                      {horario.hora}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative z-10">
+              <p className="mb-2 text-center text-[9px] font-bold tracking-[0.25em] text-[#C9A227] uppercase">
+                Síguenos en redes
+              </p>
+              <div className="mx-auto grid max-w-xs grid-cols-3 gap-3">
+                <a
+                  href={contacto.redes.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  title="Instagram"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow-lg transition hover:-translate-y-1 hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                >
+                  <InstagramIcon className="h-7 w-7" />
+                </a>
+                <a
+                  href={contacto.redes.facebook}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  title="Facebook"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow-lg transition hover:-translate-y-1 hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                >
+                  <FacebookIcon className="h-7 w-7" />
+                </a>
+                <a
+                  href={contacto.redes.tiktok}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="TikTok"
+                  title="TikTok"
+                  className="pointer-events-auto relative z-30 flex aspect-square items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#7B1E1E] to-[#4A1215] text-[#EAE2D6] shadow-lg transition hover:-translate-y-1 hover:from-[#C9A227] hover:to-[#C9A227] hover:text-[#4A1215]"
+                >
+                  <TikTokIcon className="h-7 w-7" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="book-page order-contact-page relative flex h-full w-full flex-col justify-center gap-3 overflow-hidden border-2 border-[#C9A227]/70 bg-gradient-to-b from-[#3A0C0F] via-[#5C1418] to-[#3A0C0F] p-2 text-[#EAE2D6]">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(201,162,39,0.35),transparent_55%)]" />
+            <Destellos />
+            <MarcoOrnamental className="pointer-events-none absolute inset-0 z-10 h-full w-full" />
+
+            <div className="relative z-20 flex flex-col gap-2">
+              <div className="order-contact-header relative z-20 shrink-0 text-center">
+              <div className="order-contact-emblem relative mx-auto h-10 w-10 sm:h-20 sm:w-20">
+                <CoronaLaurel className="absolute inset-0 h-full w-full" />
+                <div className="absolute inset-2 flex items-center justify-center overflow-hidden rounded-full border-2 border-[#C9A227] bg-[#4A1215]">
+                  <img
+                    src={publicAsset(branding.imagenPortada)}
+                    alt="FriCarnes Gourmet"
+                    className="h-full w-full object-cover"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+                <MoñoNavidad className="order-contact-bow absolute -bottom-3 left-1/2 w-10 -translate-x-1/2 sm:w-14" />
+              </div>
+
+              <p className="order-contact-kicker mt-1 whitespace-nowrap text-[6px] font-bold tracking-[0.12em] text-[#C9A227] uppercase sm:text-[9px]">
+                ¡Bienvenidos a una Navidad llena de sabor!
+              </p>
+              <h2 className="order-contact-title animate-brillo mt-0.5 whitespace-nowrap font-display text-sm leading-tight tracking-tight text-[#F5D77A] sm:text-2xl">
+                Haz tu pedido navideño
+              </h2>
+              <p className="order-contact-subtitle mt-0.5 text-[8px] text-[#EAE2D6]/85 sm:text-[10px]">
+                Atención personalizada en nuestro local de Guayaquil
+              </p>
+            </div>
+
+            <div className="order-contact-panel relative z-20 shrink-0 rounded-xl border-2 border-[#C9A227]/70 bg-black/40 p-1.5 shadow-[0_0_25px_rgba(201,162,39,0.25)] backdrop-blur-sm sm:p-3">
+              <div className="pointer-events-none absolute top-1.5 left-1.5 h-3 w-3 border-t-2 border-l-2 border-[#C9A227]" />
+              <div className="pointer-events-none absolute top-1.5 right-1.5 h-3 w-3 border-t-2 border-r-2 border-[#C9A227]" />
+              <div className="pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 border-b-2 border-l-2 border-[#C9A227]" />
+              <div className="pointer-events-none absolute right-1.5 bottom-1.5 h-3 w-3 border-r-2 border-b-2 border-[#C9A227]" />
+
+              <div className="order-contact-grid grid grid-cols-2 gap-1.5 sm:gap-2">
+                <div className="order-contact-tile rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
+                  <p className="order-contact-label flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
+                    <span>📞</span>
+                    Teléfono
+                  </p>
+                  <a
+                    href={`tel:+${contacto.whatsapp}`}
+                    className="order-contact-value pointer-events-auto relative z-30 mt-0.5 block text-[9px] font-semibold text-[#EAE2D6] underline decoration-[#C9A227] underline-offset-2 sm:text-xs"
+                  >
+                    {contacto.telefonoVisible}
+                  </a>
+                </div>
+
+                <div className="order-contact-tile rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
+                  <p className="order-contact-label flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
+                    <span>💳</span>
+                    Formas de pago
+                  </p>
+                  <p className="order-contact-value mt-0.5 text-[8px] text-[#EAE2D6]/90 sm:text-[10px]">
+                    Consultar por WhatsApp
+                  </p>
+                </div>
+
+                <div className="order-contact-tile col-span-2 rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
+                  <p className="order-contact-label mb-0.5 flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
+                    <span>📍</span>
+                    Dirección
+                  </p>
+                  <a
+                    href={contacto.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="order-contact-detail pointer-events-auto relative z-30 block break-words text-[8px] leading-tight text-[#EAE2D6] underline decoration-[#C9A227] underline-offset-2 sm:text-[10px]"
+                  >
+                    {contacto.direccion}
+                  </a>
+                </div>
+
+                <div className="order-contact-tile col-span-2 rounded-lg border border-[#C9A227]/35 bg-[#C9A227]/10 p-1.5 sm:p-2">
+                  <p className="order-contact-label mb-0.5 flex items-center gap-1 text-[7px] font-bold tracking-wider text-[#F5D77A] uppercase sm:text-[9px]">
+                    <span>🕒</span>
+                    Horario de atención
+                  </p>
+                  <div className="order-contact-hours space-y-0.5 text-[8px] sm:text-[9px]">
+                    {contacto.horarios.map((horario) => (
+                      <div
+                        key={horario.dia}
+                        className="grid grid-cols-[1fr_auto] gap-2"
+                      >
+                        <span>{horario.dia}</span>
+                        <span className="text-right text-[#EAE2D6]/85">
+                          {horario.hora}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+
+            <div className="order-contact-footer relative z-20 shrink-0 space-y-0.5 text-center">
+              <p className="order-contact-question whitespace-nowrap text-[6px] text-[#EAE2D6]/90 sm:text-[10px]">
+                ¿Deseas más información o separar tu cartilla navideña?
+              </p>
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noreferrer"
+                className="order-contact-button pointer-events-auto relative z-30 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#F5D77A] bg-gradient-to-r from-[#C9A227] via-[#F5D77A] to-[#C9A227] py-1.5 text-[10px] font-bold tracking-wider text-[#4A1215] uppercase shadow-[0_0_30px_rgba(201,162,39,0.6)] transition hover:from-[#F5D77A] hover:to-[#C9A227] sm:py-2.5 sm:text-xs"
+              >
+                <span>💬</span>
+                Escríbenos por WhatsApp
+              </a>
+              <p className="order-contact-credit text-[7px] tracking-[0.2em] text-[#EAE2D6]/60 uppercase sm:text-[8px]">
+                FriCarnes Gourmet · Guayaquil · {branding.anio}
+              </p>
+            </div>
+          </div>
+
+          <div className="book-page relative flex h-full w-full flex-col items-center justify-center overflow-hidden border border-[#C9A227]/30 bg-[#4A1215] p-8 text-center text-[#EAE2D6]">
+            <div className="pointer-events-none absolute inset-3 border border-[#C9A227]/45" />
+            <div className="relative z-10">
+              <div className="mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full border border-[#C9A227]/70">
+                <span className="font-display text-5xl font-bold text-[#C9A227]">
+                  FG
+                </span>
+              </div>
+              <h2 className="font-display text-3xl text-[#C9A227]">
+                Gracias por elegirnos
+              </h2>
+              <p className="mt-3 text-sm text-[#EAE2D6]/80">
+                {branding.nombre} · Navidad {branding.anio}
+              </p>
+            </div>
           </div>
         </div>
       </div>
+
       {initError && (
         <p role="alert" className="max-w-xl text-center text-sm text-red-200">
           No se pudo cargar el catálogo interactivo: {initError}
