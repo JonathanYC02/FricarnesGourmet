@@ -40,10 +40,14 @@ export default function HojaVideoProducto({
             playsInline
             controls={false}
             preload="auto"
+            disablePictureInPicture
+            disableRemotePlayback
+            controlsList="nodownload nofullscreen noremoteplayback"
             onLoadedMetadata={(event) => {
               event.currentTarget.playbackRate = 0.75;
             }}
-            className="h-full w-full object-contain"
+            onClick={(event) => event.preventDefault()}
+            className="pointer-events-none h-full w-full object-contain"
           />
         </div>
       </div>

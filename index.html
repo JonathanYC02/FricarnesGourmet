@@ -12,11 +12,17 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Detección de WebView (TikTok, Instagram, etc.) y escape al navegador externo -->
+    <!-- Detección de WebView (TikTok, Instagram, Telegram, etc.) y escape al navegador externo -->
     <script>
       function isInAppBrowser() {
-        const ua = navigator.userAgent || navigator.vendor || window.opera;
-        return /TikTok|Instagram|FBAN|FBAV|Telegram|WhatsApp|Line|Snapchat|Twitter/i.test(ua);
+        const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+        const ref = document.referrer || "";
+        const href = window.location.href || "";
+        return (
+          /TikTok|Instagram|FBAN|FBAV|Telegram|WhatsApp|Line|Snapchat|Twitter|musical_ly|Bytedance/i.test(ua) ||
+          /tiktoklinksafety|tiktok\.com|l\.instagram\.com|lm\.facebook\.com/i.test(ref) ||
+          /tiktoklinksafety/i.test(href)
+        );
       }
 
       const isAndroid = /android/i.test(navigator.userAgent);
@@ -27,35 +33,53 @@
           const cleanUrl = url.replace(/^https?:\/\//, "");
           const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
           window.location.href = intentUrl;
-        } else if (isiOS) {
+        } else {
           const win = window.open(url, "_blank");
           if (!win) showIOSBanner(url);
-        } else {
-          window.open(url, "_blank");
         }
       }
 
       function showIOSBanner(url) {
+        if (document.getElementById("ios-browser-banner")) return;
         const banner = document.createElement("div");
+        banner.id = "ios-browser-banner";
         banner.style.cssText =
-          "position:fixed;bottom:0;left:0;right:0;background:#4A1215;color:#EAE2D6;padding:12px;text-align:center;z-index:9999;font-family:Inter,sans-serif;";
-        banner.innerHTML = `<p style="margin:0 0 6px 0;font-size:12px;">Para ver el catálogo completo, ábrelo en tu navegador.</p>
-          <a href="${url}" target="_blank" rel="noreferrer" style="color:#C9A227;font-weight:bold;text-decoration:underline;">Abrir en navegador</a>`;
+          "position:fixed;inset:0;background:rgba(43,13,14,0.96);color:#EAE2D6;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Inter,sans-serif;";
+        banner.innerHTML = `
+          <img src="/marca/logo-original.jpg" style="width:80px;height:80px;border-radius:50%;border:2px solid #C9A227;margin-bottom:16px;" />
+          <h2 style="color:#C9A227;font-size:18px;margin:0 0 8px 0;">Ábrelo en tu navegador</h2>
+          <p style="font-size:13px;line-height:1.4;margin:0 0 16px 0;max-width:280px;">
+            Para ver el catálogo completo con videos y animaciones, toca los <b>3 puntos ⋯</b> arriba a la derecha y elige <b>"Abrir en Safari"</b> o <b>"Abrir en Chrome"</b>.
+          </p>
+          <a href="${url}" target="_blank" rel="noreferrer"
+             style="background:#C9A227;color:#4A1215;padding:12px 24px;border-radius:9999px;font-weight:bold;font-size:14px;text-decoration:none;">
+            Intentar abrir de nuevo
+          </a>
+        `;
         document.body.appendChild(banner);
       }
 
-      window.addEventListener("DOMContentLoaded", () => {
+      function injectOpenButton() {
+        if (document.getElementById("open-external-btn")) return;
         if (!isInAppBrowser()) return;
 
         const btn = document.createElement("button");
-        btn.textContent = "Abrir en navegador";
+        btn.id = "open-external-btn";
+        btn.textContent = "🌐 Abrir en navegador";
         btn.style.cssText =
-          "position:fixed;top:12px;right:12px;z-index:99999;background:#C9A227;color:#4A1215;padding:8px 14px;border:none;border-radius:9999px;font-weight:bold;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
+          "position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#C9A227;color:#4A1215;padding:14px 16px;border:none;font-weight:bold;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,0.5);cursor:pointer;width:100%;text-align:center;font-family:Inter,sans-serif;";
         btn.addEventListener("click", () => {
           openExternalBrowser(window.location.href);
         });
         document.body.appendChild(btn);
-      });
+
+        if (isiOS) {
+          setTimeout(() => showIOSBanner(window.location.href), 1500);
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", injectOpenButton);
+      window.addEventListener("load", injectOpenButton);
     </script>
   </body>
 </html>

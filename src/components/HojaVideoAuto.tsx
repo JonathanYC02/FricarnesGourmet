@@ -42,7 +42,11 @@ export default function HojaVideoAuto({
             playsInline
             controls={false}
             preload="auto"
-            className="h-full w-full object-cover"
+            disablePictureInPicture
+            disableRemotePlayback
+            controlsList="nodownload nofullscreen noremoteplayback"
+            onClick={(event) => event.preventDefault()}
+            className="pointer-events-none h-full w-full object-cover"
           />
         </div>
       </div>
