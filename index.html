@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" style="color-scheme: light only;">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
@@ -11,5 +11,51 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Detección de WebView (TikTok, Instagram, etc.) y escape al navegador externo -->
+    <script>
+      function isInAppBrowser() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        return /TikTok|Instagram|FBAN|FBAV|Telegram|WhatsApp|Line|Snapchat|Twitter/i.test(ua);
+      }
+
+      const isAndroid = /android/i.test(navigator.userAgent);
+      const isiOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      function openExternalBrowser(url) {
+        if (isAndroid) {
+          const cleanUrl = url.replace(/^https?:\/\//, "");
+          const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+          window.location.href = intentUrl;
+        } else if (isiOS) {
+          const win = window.open(url, "_blank");
+          if (!win) showIOSBanner(url);
+        } else {
+          window.open(url, "_blank");
+        }
+      }
+
+      function showIOSBanner(url) {
+        const banner = document.createElement("div");
+        banner.style.cssText =
+          "position:fixed;bottom:0;left:0;right:0;background:#4A1215;color:#EAE2D6;padding:12px;text-align:center;z-index:9999;font-family:Inter,sans-serif;";
+        banner.innerHTML = `<p style="margin:0 0 6px 0;font-size:12px;">Para ver el catálogo completo, ábrelo en tu navegador.</p>
+          <a href="${url}" target="_blank" rel="noreferrer" style="color:#C9A227;font-weight:bold;text-decoration:underline;">Abrir en navegador</a>`;
+        document.body.appendChild(banner);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (!isInAppBrowser()) return;
+
+        const btn = document.createElement("button");
+        btn.textContent = "Abrir en navegador";
+        btn.style.cssText =
+          "position:fixed;top:12px;right:12px;z-index:99999;background:#C9A227;color:#4A1215;padding:8px 14px;border:none;border-radius:9999px;font-weight:bold;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
+        btn.addEventListener("click", () => {
+          openExternalBrowser(window.location.href);
+        });
+        document.body.appendChild(btn);
+      });
+    </script>
   </body>
 </html>
