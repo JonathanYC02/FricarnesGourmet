@@ -10,6 +10,7 @@ import HojaVideoAuto from "./HojaVideoAuto";
 import HojaPavos from "./HojaPavos";
 import HojaTarrinaPavo from "./HojaTarrinaPavo";
 import HojaPedidoInteractivo from "./HojaPedidoInteractivo";
+import ContadorRegresivo from "./ContadorRegresivo";
 import SoundManager from "./SoundManager";
 import {
   FacebookIcon,
@@ -713,6 +714,10 @@ export default function BookFlip() {
                 <p className="mt-1 font-display text-4xl leading-none font-bold text-[#EAE2D6] sm:text-6xl">
                   {formatShortDate(branding.fechas.navidad)}
                 </p>
+                <ContadorRegresivo
+                  fechaLimite={`${branding.anio}-12-20T23:59:59`}
+                  etiqueta="Faltan"
+                />
                 <p className="mt-1 text-[9px] text-[#EAE2D6]/80 sm:text-xs">
                   Último día para receptar tu pedido navideño
                 </p>
@@ -725,6 +730,10 @@ export default function BookFlip() {
                 <p className="mt-1 font-display text-4xl leading-none font-bold text-[#EAE2D6] sm:text-6xl">
                   {formatShortDate(branding.fechas.finDeAnio)}
                 </p>
+                <ContadorRegresivo
+                  fechaLimite={`${branding.anio}-12-26T23:59:59`}
+                  etiqueta="Faltan"
+                />
                 <p className="mt-1 text-[9px] text-[#EAE2D6]/80 sm:text-xs">
                   Último día para receptar pedidos del 31
                 </p>
