@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { productos } from "../data/productos";
 import { branding } from "../data/branding";
+import { contacto } from "../data/contacto";
 import SnowLayer from "./SnowLayer";
 import { publicAsset } from "../publicAsset";
 
