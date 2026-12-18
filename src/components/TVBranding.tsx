@@ -1,43 +1,180 @@
 import { useEffect, useState } from "react";
-import { productos } from "../data/productos";
 import { branding } from "../data/branding";
 import { contacto } from "../data/contacto";
 import SnowLayer from "./SnowLayer";
 import { publicAsset } from "../publicAsset";
 
-const PRODUCTOS_POR_PAGINA = 6;
-const TIEMPO_ROTACION = 12000;
+const TIEMPO_ROTACION = 9000; // 9 segundos por producto
 
-const BADGES: Record<string, string> = {
-  "lomo-cerdo-relleno": "🔥 MÁS VENDIDO",
-  "porchetta-frutos-secos": "⭐ PREMIUM",
-  "porchetta-bosque": "🌿 NUEVO",
-  "pavita-mr-pavo-6-7kg": "🎁 IDEAL FAMILIA",
-  "pavo-mr-pavo-10-12kg": "👑 GRANDE",
-  "tarrina-pavo-1l": "🍗 GRATIS GRAVY",
-  "pierna-cerdo-8-10kg": "🔥 TOP",
-  "bandeja-filet-mignon-res": "🥩 GOURMET",
-  "bandeja-filet-mignon-pollo": "🍗 LIGERO",
-  "salsa-champinones": "🍄 $10",
-  "salsa-ciruela": "🍑 $10",
-};
+interface Escena {
+  id: string;
+  titulo: string;
+  imagen: string;
+  precio: string;
+  precioNota?: string;
+  vinietas: string[];
+  badge?: string;
+}
+
+const escenas: Escena[] = [
+  {
+    id: "lomo-cerdo-relleno",
+    titulo: "Lomo de Cerdo Relleno",
+    imagen: "/productos/lomo-cerdo-crudo.jpg",
+    precio: "$35 – $40",
+    precioNota: "Costo aproximado según peso",
+    vinietas: [
+      "Relleno con queso cheddar, espinaca y jamón",
+      "Ideal para hornear en Navidad",
+      "Rinde 7 a 9 porciones",
+    ],
+    badge: "🔥 MÁS VENDIDO",
+  },
+  {
+    id: "porchetta-frutos-secos",
+    titulo: "Porchetta de Frutos Secos",
+    imagen: "/productos/porchetta-frutos-secos-cruda.jpg",
+    precio: "$38 – $42",
+    precioNota: "Costo aproximado según peso",
+    vinietas: [
+      "Rellena de queso maduro, pasas y nueces",
+      "Toque navideño único",
+      "Rinde 7 a 9 porciones",
+    ],
+    badge: "⭐ PREMIUM",
+  },
+  {
+    id: "porchetta-bosque",
+    titulo: "Porchetta Estilo del Bosque",
+    imagen: "/productos/porchetta-bosque-cruda.jpeg",
+    precio: "$38 – $42",
+    precioNota: "Costo aproximado según peso",
+    vinietas: [
+      "Rellena de champiñones y queso holandés",
+      "Aromas de finas hierbas",
+      "Rinde 7 a 9 porciones",
+    ],
+    badge: "🌿 NUEVO",
+  },
+  {
+    id: "pavita-mr-pavo-6-7kg",
+    titulo: "Pavita Mr. Pavo (6–7 kg)",
+    imagen: "/productos/pavita.jpg",
+    precio: "+$45",
+    precioNota: "Servicio marinado + horneado (adicional al peso crudo)",
+    vinietas: [
+      "Marinada con especias y hierbas",
+      "Jugosidad exclusiva FriCarnes",
+      "$2.63/lb crudo",
+    ],
+    badge: "🎁 IDEAL FAMILIA",
+  },
+  {
+    id: "pavo-mr-pavo-10-12kg",
+    titulo: "Pavo Mr. Pavo (10–12 kg)",
+    imagen: "/productos/pavo.jpg",
+    precio: "+$50",
+    precioNota: "Servicio marinado + horneado (adicional al peso crudo)",
+    vinietas: [
+      "Marinado con especias y hierbas",
+      "Jugosidad exclusiva FriCarnes",
+      "$2.49/lb crudo",
+    ],
+    badge: "👑 GRANDE",
+  },
+  {
+    id: "tarrina-pavo-1l",
+    titulo: "Tarrina de Pavo 1 Litro",
+    imagen: "/productos/tarrina-pavo.jpg",
+    precio: "$15",
+    precioNota: "Incluye porción de gravy gratis",
+    vinietas: [
+      "Lista para acompañar tu cena",
+      "1 litro de sabor navideño",
+      "Gravy gratis incluido",
+    ],
+    badge: "🍗 GRATIS GRAVY",
+  },
+  {
+    id: "pierna-cerdo-8-10kg",
+    titulo: "Pierna de Cerdo (8–10 kg)",
+    imagen: "/productos/pierna-cerdo.jpg",
+    precio: "Consultar hoy",
+    precioNota: "Servicio marinado + horneado: +$50 adicional",
+    vinietas: [
+      "Marinada con especias tradicionales",
+      "Sabor intenso y equilibrado",
+      "Precio por libra según fecha",
+    ],
+    badge: "🔥 TOP",
+  },
+  {
+    id: "bandeja-filet-mignon-res",
+    titulo: "Filet Mignon de Res x6",
+    imagen: "/productos/bandeja-filet-res.jpg",
+    precio: "$20.99",
+    precioNota: "6 unidades · ideal 1 a 2 personas",
+    vinietas: [
+      "Medallones de lomo fino de res",
+      "Envuelto en tocino y romero",
+      "Corte premium gourmet",
+    ],
+    badge: "🥩 GOURMET",
+  },
+  {
+    id: "bandeja-filet-mignon-pollo",
+    titulo: "Pollo Estilo Filet Mignon x6",
+    imagen: "/productos/bandeja-filet-pollo.jpg",
+    precio: "$8.50",
+    precioNota: "6 unidades · ideal 1 a 2 personas",
+    vinietas: [
+      "Medallones de pechuga de pollo",
+      "Envuelto en tocino y romero",
+      "Alternativa gourmet ligera",
+    ],
+    badge: "🍗 LIGERO",
+  },
+  {
+    id: "salsas-navidenas",
+    titulo: "Salsas Navideñas",
+    imagen: "/productos/referencia-salsas.jpg",
+    precio: "$10",
+    precioNota: "Tarrina de medio litro (500 ml)",
+    vinietas: [
+      "Champiñones: cremosa para untar o bañar",
+      "Ciruela: agridulce para carnes",
+      "Ambas en medio litro",
+    ],
+    badge: "🍄 $10",
+  },
+];
 
 export default function TVBranding() {
-  const [pagina, setPagina] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const [progress, setProgress] = useState(0);
   const [avisoIdx, setAvisoIdx] = useState(0);
 
-  const totalPaginas = Math.ceil(productos.length / PRODUCTOS_POR_PAGINA);
-  const productosPagina = productos.slice(
-    pagina * PRODUCTOS_POR_PAGINA,
-    (pagina + 1) * PRODUCTOS_POR_PAGINA
-  );
+  const escena = escenas[idx];
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setPagina((prev) => (prev + 1) % totalPaginas);
+    const tick = 100;
+    const steps = TIEMPO_ROTACION / tick;
+    let step = 0;
+
+    const progressId = setInterval(() => {
+      step = (step + 1) % (steps + 1);
+      setProgress((step / steps) * 100);
+    }, tick);
+
+    const productId = setInterval(() => {
+      setIdx((prev) => (prev + 1) % escenas.length);
     }, TIEMPO_ROTACION);
-    return () => clearInterval(id);
-  }, [totalPaginas]);
+
+    return () => {
+      clearInterval(progressId);
+      clearInterval(productId);
+    };
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -47,15 +184,14 @@ export default function TVBranding() {
   }, []);
 
   return (
-    <main className="relative flex h-screen w-screen flex-col overflow-hidden bg-gradient-to-br from-[#5C1418] via-[#2b0d0e] to-[#5C1418] text-[#EAE2D6]">
-      {/* Fondo con luces cálidas */}
+    <main className="relative flex h-screen w-screen overflow-hidden bg-gradient-to-br from-[#5C1418] via-[#2b0d0e] to-[#5C1418] text-[#EAE2D6]">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(201,162,39,0.35),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(123,30,30,0.8),transparent_55%),radial-gradient(circle_at_50%_50%,rgba(245,215,122,0.12),transparent_60%)]" />
-      <SnowLayer density={110} />
+      <SnowLayer density={90} />
 
       {/* HEADER */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-[3vw] pt-[2vh] pb-[1vh]">
+      <header className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-[3vw] pt-[2vh]">
         <div className="flex items-center gap-3">
-          <div className="h-[7.5vh] w-[7.5vh] overflow-hidden rounded-full border-2 border-[#C9A227] bg-[#4A1215] shadow-[0_0_35px_rgba(201,162,39,0.75)] animate-pulse">
+          <div className="h-[6vh] w-[6vh] overflow-hidden rounded-full border-2 border-[#C9A227] bg-[#4A1215] shadow-[0_0_25px_rgba(201,162,39,0.65)]">
             <img
               src={publicAsset("/marca/logo-original.jpg")}
               alt="FriCarnes Gourmet"
@@ -63,97 +199,103 @@ export default function TVBranding() {
             />
           </div>
           <div>
-            <p className="font-display text-[2vw] leading-none text-[#F5D77A] drop-shadow-[0_2px_10px_rgba(201,162,39,0.7)]">
+            <p className="font-display text-[1.6vw] leading-none text-[#F5D77A] drop-shadow-[0_2px_10px_rgba(201,162,39,0.7)]">
               FriCarnes Gourmet
             </p>
-            <p className="text-[0.8vw] tracking-[0.35em] text-[#EAE2D6]/80 uppercase">
+            <p className="text-[0.7vw] tracking-[0.35em] text-[#EAE2D6]/80 uppercase">
               Catálogo Navideño {branding.anio}
             </p>
           </div>
         </div>
-
-        {/* Puntitos de página */}
-        <div className="flex items-center gap-[0.5vw]">
-          {Array.from({ length: totalPaginas }).map((_, i) => (
-            <span
-              key={i}
-              className={`h-[0.9vh] w-[0.9vh] rounded-full transition-all ${
-                i === pagina
-                  ? "bg-[#F5D77A] shadow-[0_0_10px_rgba(245,215,122,0.9)] scale-125"
-                  : "bg-[#EAE2D6]/30"
-              }`}
-            />
-          ))}
+        <div className="rounded-full border border-[#C9A227]/50 bg-black/40 px-[1.4vw] py-[0.4vh]">
+          <span className="text-[0.75vw] font-bold text-[#C9A227] uppercase tracking-widest">
+            {idx + 1} / {escenas.length}
+          </span>
         </div>
       </header>
 
-      {/* GRID DE PRODUCTOS */}
-      <section className="relative z-10 grid flex-1 grid-cols-3 grid-rows-2 gap-[1vw] px-[3vw] pb-[0.8vh] min-h-0">
-        {productosPagina.map((producto) => (
-          <article
-            key={producto.id}
-            className="group relative flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[#C9A227]/70 bg-[#F5EFE6] shadow-[0_0_25px_rgba(201,162,39,0.35)] hover:shadow-[0_0_45px_rgba(245,215,122,0.6)] transition-shadow"
-          >
-            {/* Imagen */}
-            <div className="relative flex-1 min-h-0 overflow-hidden bg-[#4A1215]/10">
-              <img
-                src={publicAsset(producto.imagen)}
-                alt={producto.nombre}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?q=80&w=800&auto=format&fit=crop";
-                }}
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+      {/* CONTENIDO */}
+      <section className="relative z-10 flex h-full w-full items-center justify-center px-[3vw] pt-[9vh] pb-[10vh]">
+        {/* Imagen gigante */}
+        <div className="relative h-[75vh] w-[54vw] shrink-0 overflow-hidden rounded-3xl border-4 border-[#C9A227] bg-black/30 shadow-[0_0_70px_rgba(201,162,39,0.5)]">
+          <img
+            key={escena.id}
+            src={publicAsset(escena.imagen)}
+            alt={escena.titulo}
+            className="h-full w-full object-cover"
+            style={{ animation: "zoomFade 9s ease-in-out infinite" }}
+            onError={(e) => {
+              (e.target as HTMLImageElement).src =
+                "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?q=80&w=1200&auto=format&fit=crop";
+            }}
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+          {escena.badge && (
+            <span className="absolute top-[2vh] left-[1.5vw] rounded-full border border-[#F5D77A] bg-[#7B1E1E] px-[1.2vw] py-[0.6vh] text-[1vw] font-bold uppercase tracking-wider text-[#F5D77A] shadow-[0_0_20px_rgba(245,215,122,0.6)]">
+              {escena.badge}
+            </span>
+          )}
+        </div>
 
-              {/* Badge superior */}
-              {BADGES[producto.id] && (
-                <span className="absolute top-[0.7vw] left-[0.7vw] rounded-full border border-[#F5D77A] bg-[#7B1E1E] px-[0.8vw] py-[0.25vh] text-[0.65vw] font-bold uppercase tracking-wider text-[#F5D77A] shadow-[0_0_15px_rgba(245,215,122,0.6)] animate-pulse">
-                  {BADGES[producto.id]}
-                </span>
-              )}
-            </div>
+        {/* Texto a la derecha */}
+        <div
+          key={`text-${escena.id}`}
+          className="ml-[3vw] flex h-[75vh] w-[38vw] flex-col justify-center"
+          style={{ animation: "fadeIn 0.6s ease-out" }}
+        >
+          <h1 className="font-display text-[3.6vw] leading-[1.05] text-[#F5D77A] drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)]">
+            {escena.titulo}
+          </h1>
 
-            {/* Texto y precio */}
-            <div className="flex shrink-0 flex-col justify-between bg-[#EAE2D6] px-[0.8vw] py-[0.6vh]">
-              <div>
-                <h3 className="font-display text-[1.05vw] leading-tight font-bold text-[#4A1215]">
-                  {producto.nombre}
-                </h3>
-                <p className="mt-[0.2vh] line-clamp-2 text-[0.65vw] leading-snug text-black/75">
-                  {producto.descripcion}
-                </p>
-              </div>
-              <div className="mt-[0.5vh] flex items-baseline justify-between">
-                <span className="font-display text-[1.35vw] font-bold text-[#C9A227] drop-shadow-[0_0_8px_rgba(201,162,39,0.6)]">
-                  {producto.precio}
-                </span>
-                <span className="text-[0.6vw] text-[#4A1215]/70 italic">
-                  {producto.peso}
-                </span>
-              </div>
-            </div>
-          </article>
-        ))}
+          <ul className="mt-[2.5vh] space-y-[1.2vh]">
+            {escena.vinietas.map((v, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-3 text-[1.35vw] leading-snug text-[#EAE2D6]/95"
+              >
+                <span className="mt-[0.7vh] h-[0.8vh] w-[0.8vh] shrink-0 rounded-full bg-[#F5D77A] shadow-[0_0_8px_rgba(245,215,122,0.9)]" />
+                <span>{v}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-[3vh] inline-block self-start rounded-2xl border-2 border-[#C9A227] bg-[#4A1215]/90 px-[2.2vw] py-[1.2vh] shadow-[0_0_30px_rgba(201,162,39,0.5)]">
+            <span className="font-display text-[3vw] font-bold text-[#F5D77A]">
+              {escena.precio}
+            </span>
+          </div>
+          {escena.precioNota && (
+            <p className="mt-[0.8vh] text-[1vw] italic text-[#EAE2D6]/80">
+              {escena.precioNota}
+            </p>
+          )}
+
+          {/* Barra de progreso */}
+          <div className="mt-[2.5vh] h-[0.7vh] w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full bg-gradient-to-r from-[#C9A227] via-[#F5D77A] to-[#C9A227] transition-all duration-100"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
       </section>
 
-      {/* TICKER DE AVISOS */}
-      <div className="relative z-10 flex shrink-0 items-center justify-center border-t-2 border-[#C9A227]/50 bg-[#4A1215]/95 px-[2vw] py-[0.5vh]">
-        <span className="truncate text-[0.85vw] font-bold tracking-wider text-[#F5D77A]">
-          {branding.avisosMarketing[avisoIdx]}
-        </span>
+      {/* TICKER + FOOTER */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col">
+        <div className="flex items-center justify-center border-t-2 border-[#C9A227]/50 bg-[#4A1215]/95 px-[2vw] py-[0.5vh]">
+          <span className="truncate text-[0.9vw] font-bold tracking-wider text-[#F5D77A]">
+            {branding.avisosMarketing[avisoIdx]}
+          </span>
+        </div>
+        <footer className="flex items-center justify-center gap-[1.5vw] bg-[#4A1215] px-[2vw] py-[0.7vh]">
+          <span className="text-[0.9vw] font-bold tracking-wider text-[#EAE2D6]">
+            🎄 Pedidos Navidad hasta el {branding.fechas.navidad} · Fin de Año hasta el {branding.fechas.finDeAnio}
+          </span>
+          <span className="rounded-full border border-[#F5D77A] bg-[#C9A227] px-[1.2vw] py-[0.4vh] text-[0.9vw] font-bold text-[#4A1215] shadow-[0_0_15px_rgba(245,215,122,0.7)]">
+            📲 WhatsApp: {contacto.telefonoVisible}
+          </span>
+        </footer>
       </div>
-
-      {/* BANNER INFERIOR */}
-      <footer className="relative z-10 flex shrink-0 items-center justify-center gap-[1.5vw] bg-[#4A1215] px-[2vw] py-[0.7vh]">
-        <span className="text-[0.85vw] font-bold tracking-wider text-[#EAE2D6]">
-          🎄 Pedidos Navidad hasta el {branding.fechas.navidad} · Fin de Año hasta el {branding.fechas.finDeAnio}
-        </span>
-        <span className="rounded-full border border-[#F5D77A] bg-[#C9A227] px-[1.2vw] py-[0.4vh] text-[0.85vw] font-bold text-[#4A1215] shadow-[0_0_15px_rgba(245,215,122,0.7)]">
-          📲 WhatsApp: {contacto.telefonoVisible}
-        </span>
-      </footer>
     </main>
   );
-}  
+}
