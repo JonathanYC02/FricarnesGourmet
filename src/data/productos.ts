@@ -37,7 +37,7 @@ export const productos: Producto[] = [
     nota: "Costo aproximado según peso del producto",
     descripcion:
       "Carne jugosa de cerdo, rellena de queso maduro, pasas avinadas y nueces, con un toque característico navideño.",
-    imagen: "/productos/porchetta-frutos-secos.jpg",
+    imagen: "/productos/porchetta-frutos-secos-cruda.jpg",
     whatsapp: contacto.whatsapp,
   },
   {
@@ -49,7 +49,7 @@ export const productos: Producto[] = [
     nota: "Costo aproximado según peso del producto",
     descripcion:
       "Carne jugosa de cerdo, rellena con champiñones, queso holandés y finas hierbas. Una combinación que evoca la esencia del bosque y eleva tu cena navideña.",
-    imagen: "/productos/porchetta-bosque.jpg",
+    imagen: "/productos/porchetta-bosque-cruda.jpeg",
     whatsapp: contacto.whatsapp,
   },
 
@@ -145,7 +145,7 @@ export const productos: Producto[] = [
     nota: "Para untar o bañar tu proteína",
     descripcion:
       "Salsa cremosa de champiñones para untar o bañar tu proteína. Tarrina de medio litro.",
-    imagen: "/productos/salsa-champinones.jpg",
+    imagen: "/productos/referencia-salsas.jpg",
     whatsapp: contacto.whatsapp,
   },
   {
@@ -156,7 +156,7 @@ export const productos: Producto[] = [
     precio: "$10",
     nota: "Para untar o bañar tu proteína",
     descripcion: "Salsa agridulce de ciruela, perfecta para carnes navideñas.",
-    imagen: "/productos/salsa-ciruela.jpg",
+    imagen: "/productos/referencia-salsas.jpg",
     whatsapp: contacto.whatsapp,
   },
 ];
