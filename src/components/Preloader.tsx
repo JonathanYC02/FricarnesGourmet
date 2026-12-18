@@ -1,14 +1,6 @@
 import { useEffect, useState } from "react";
 import { publicAsset } from "../publicAsset";
 
-const CRITICAL_IMAGES = [
-  "/marca/logo-original.jpg",
-  "/marca/portada-hoja-2.png",
-  "/marca/foto-local.jpg",
-  "/productos/lomo-cerdo-crudo.jpg",
-  "/productos/lomo-cerdo-cocido.jpg",
-];
-
 export default function Preloader({ onReady }: { onReady: () => void }) {
   const [progress, setProgress] = useState(0);
 
@@ -22,72 +14,49 @@ export default function Preloader({ onReady }: { onReady: () => void }) {
       setProgress(100);
       window.setTimeout(() => {
         if (mounted) onReady();
-      }, 350);
+      }, 250);
     };
 
+    // 🔥 TIMEOUT DURO: si en 4 segundos no terminó, cerramos igual
+    const hardTimeout = window.setTimeout(finish, 4000);
+
+    // Progreso visual suave
     const progressInterval = window.setInterval(() => {
-      setProgress((p) => (p < 90 ? p + Math.random() * 10 : p));
+      setProgress((p) => (p < 95 ? p + Math.random() * 8 : p));
     }, 150);
 
-    // Precarga explícita de imágenes críticas con new Image()
-    const preloadImage = (src: string) =>
+    // Espera a las imágenes críticas (con timeout corto por cada una)
+    const criticalImages = [
+      "/marca/logo-original.jpg",
+      "/marca/portada-hoja-2.png",
+      "/marca/foto-local.jpg",
+    ];
+
+    const waitImg = (src: string) =>
       new Promise<void>((resolve) => {
         const img = new Image();
         let done = false;
         const finishImg = () => {
           if (done) return;
           done = true;
-          window.clearTimeout(timer);
+          window.clearTimeout(t);
           resolve();
         };
-        const timer = window.setTimeout(finishImg, 2500);
+        const t = window.setTimeout(finishImg, 1200);
         img.onload = finishImg;
         img.onerror = finishImg;
         img.src = publicAsset(src);
       });
 
-    // Espera a las imágenes críticas + las del DOM actual
-    const waitDomImage = (img: HTMLImageElement) =>
-      new Promise<void>((resolve) => {
-        if (img.complete && img.naturalWidth > 0) return resolve();
-        let done = false;
-        const finishImg = () => {
-          if (done) return;
-          done = true;
-          window.clearTimeout(timer);
-          resolve();
-        };
-        const timer = window.setTimeout(finishImg, 1500);
-        img.addEventListener("load", finishImg, { once: true });
-        img.addEventListener("error", finishImg, { once: true });
-      });
-
-    const run = async () => {
-      await new Promise((r) => window.setTimeout(r, 100));
-
-      const criticalPromises = CRITICAL_IMAGES.map(preloadImage);
-      const domImages = Array.from(document.images).map(waitDomImage);
-
-      const globalTimeout = new Promise<void>((resolve) =>
-        window.setTimeout(resolve, 5000)
-      );
-
-      await Promise.race([
-        Promise.all([...criticalPromises, ...domImages]),
-        globalTimeout,
-      ]);
-
+    Promise.all(criticalImages.map(waitImg)).then(() => {
       window.clearInterval(progressInterval);
       if (!mounted) return;
-
-      setProgress(100);
-      window.setTimeout(finish, 300);
-    };
-
-    run();
+      finish();
+    });
 
     return () => {
       mounted = false;
+      window.clearTimeout(hardTimeout);
       window.clearInterval(progressInterval);
     };
   }, [onReady]);
