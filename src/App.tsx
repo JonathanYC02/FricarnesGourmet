@@ -1,17 +1,30 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import FloatingStickers from "./components/FloatingStickers";
 import SnowLayer from "./components/SnowLayer";
 import BookFlip from "./components/BookFlip";
 import Preloader from "./components/Preloader";
+import TVBranding from "./components/TVBranding";
 
 export default function App() {
+  // Detectar modo TV por URL: ?tv=1
+  const params =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search)
+      : new URLSearchParams();
+  const modoTV = params.get("tv") === "1";
+
   const [ready, setReady] = useState(false);
 
-  // 🔥 Safety timeout: si a los 5s el preloader no terminó, forzamos ready
+  // Safety timeout: si a los 5s el preloader no terminó, forzamos ready
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 5000);
     return () => clearTimeout(t);
   }, []);
+
+  // Si es modo TV, mostramos solo el TVBranding (sin preloader ni libro)
+  if (modoTV) {
+    return <TVBranding />;
+  }
 
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#2b0d0e] py-4">
@@ -22,7 +35,7 @@ export default function App() {
         <BookFlip />
       </section>
 
-      {/* Preloader como capa encima, se va solo */}
+      {/* Preloader encima, se va solo */}
       {!ready && <Preloader onReady={() => setReady(true)} />}
 
       <FloatingStickers />

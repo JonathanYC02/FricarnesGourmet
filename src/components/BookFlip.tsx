@@ -357,15 +357,31 @@ export default function BookFlip() {
             </div>
           </div>
 
-          {/* PORTADA DERECHA (imagen) */}
+          {/* PORTADA DERECHA (imagen) — blindada */}
           <div className="book-page relative h-full w-full overflow-hidden border-0 bg-[#4A1215] p-0">
+            {/* Fondo vino con logo mientras carga la imagen */}
+            <div className="absolute inset-0 flex items-center justify-center bg-[#4A1215]">
+              <img
+                src={publicAsset("/marca/logo-original.jpg")}
+                alt="FriCarnes Gourmet"
+                className="h-32 w-32 rounded-full border-2 border-[#C9A227] object-cover opacity-40"
+              />
+            </div>
+
+            {/* Imagen de portada con fade-in al cargar */}
             <img
               src={publicAsset("/marca/portada-hoja-2.png")}
               alt="Portada navideña FriCarnes Gourmet con pedidos por WhatsApp, redes sociales y ubicación en Google Maps"
-              className="absolute inset-0 h-full w-full object-contain"
+              className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-700"
               draggable={false}
               loading="eager"
-              decoding="async"
+              decoding="sync"
+              onLoad={(e) => {
+                (e.currentTarget as HTMLImageElement).style.opacity = "1";
+              }}
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.opacity = "0";
+              }}
             />
 
             <a
@@ -645,7 +661,7 @@ export default function BookFlip() {
             </div>
           </div>
 
-          {/* HOJA SALSAS - corregida para que $10 no se parta */}
+          {/* HOJA SALSAS */}
           <div className="book-page relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#EAE2D6] p-4 text-[#4A1215]">
             <div className="mb-2 flex shrink-0 items-center justify-between border-b border-[#4A1215]/20 pb-1.5">
               <span className="text-[10px] font-bold tracking-[0.25em] uppercase">
@@ -755,7 +771,7 @@ export default function BookFlip() {
             </div>
           </div>
 
-          {/* HOJA UBICACIÓN / REDES - ahora todo cabe en móvil */}
+          {/* HOJA UBICACIÓN / REDES */}
           <div className="book-page relative flex h-full w-full flex-col gap-1.5 overflow-hidden border border-[#C9A227]/40 bg-[#EAE2D6] p-2.5 text-[#4A1215] sm:p-4">
             <div className="pointer-events-none absolute inset-2 border border-[#4A1215]/15" />
 

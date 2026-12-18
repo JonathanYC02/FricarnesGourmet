@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
 import { publicAsset } from "../publicAsset";
 
+interface CriticalImage {
+  src: string;
+  timeout: number;
+}
+
+const CRITICAL_IMAGES: CriticalImage[] = [
+  { src: "/marca/logo-original.jpg", timeout: 1200 },
+  { src: "/marca/portada-hoja-2.png", timeout: 3000 }, // imagen grande, más tiempo
+  { src: "/marca/foto-local.jpg", timeout: 1500 },
+  { src: "/productos/lomo-cerdo-crudo.jpg", timeout: 1500 },
+];
+
 export default function Preloader({ onReady }: { onReady: () => void }) {
   const [progress, setProgress] = useState(0);
 
@@ -17,38 +29,40 @@ export default function Preloader({ onReady }: { onReady: () => void }) {
       }, 250);
     };
 
-    // 🔥 TIMEOUT DURO: si en 4 segundos no terminó, cerramos igual
-    const hardTimeout = window.setTimeout(finish, 4000);
+    // 🔥 TIMEOUT DURO: si en 6 segundos no terminó, cerramos igual
+    const hardTimeout = window.setTimeout(finish, 6000);
 
     // Progreso visual suave
     const progressInterval = window.setInterval(() => {
       setProgress((p) => (p < 95 ? p + Math.random() * 8 : p));
     }, 150);
 
-    // Espera a las imágenes críticas (con timeout corto por cada una)
-    const criticalImages = [
-      "/marca/logo-original.jpg",
-      "/marca/portada-hoja-2.png",
-      "/marca/foto-local.jpg",
-    ];
-
-    const waitImg = (src: string) =>
+    const waitImg = (src: string, timeout: number) =>
       new Promise<void>((resolve) => {
         const img = new Image();
         let done = false;
+
         const finishImg = () => {
           if (done) return;
           done = true;
           window.clearTimeout(t);
-          resolve();
+          // Si el navegador soporta decode(), esperamos a que esté decodificada
+          if (typeof img.decode === "function") {
+            img.decode().then(resolve).catch(resolve);
+          } else {
+            resolve();
+          }
         };
-        const t = window.setTimeout(finishImg, 1200);
+
+        const t = window.setTimeout(finishImg, timeout);
         img.onload = finishImg;
         img.onerror = finishImg;
         img.src = publicAsset(src);
       });
 
-    Promise.all(criticalImages.map(waitImg)).then(() => {
+    Promise.all(
+      CRITICAL_IMAGES.map(({ src, timeout }) => waitImg(src, timeout))
+    ).then(() => {
       window.clearInterval(progressInterval);
       if (!mounted) return;
       finish();
