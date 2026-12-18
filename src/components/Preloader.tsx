@@ -8,7 +8,7 @@ interface CriticalImage {
 
 const CRITICAL_IMAGES: CriticalImage[] = [
   { src: "/marca/logo-original.jpg", timeout: 1200 },
-  { src: "/marca/portada-hoja-2.png", timeout: 3000 }, // imagen grande, más tiempo
+  { src: "/marca/portada-hoja-2.jpg", timeout: 3000 }, // imagen grande, más tiempo
   { src: "/marca/foto-local.jpg", timeout: 1500 },
   { src: "/productos/lomo-cerdo-crudo.jpg", timeout: 1500 },
 ];

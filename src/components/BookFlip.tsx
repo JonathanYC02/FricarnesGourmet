@@ -370,7 +370,7 @@ export default function BookFlip() {
 
             {/* Imagen de portada con fade-in al cargar */}
             <img
-              src={publicAsset("/marca/portada-hoja-2.png")}
+              src={publicAsset("/marca/portada-hoja-2.jpg")}
               alt="Portada navideña FriCarnes Gourmet con pedidos por WhatsApp, redes sociales y ubicación en Google Maps"
               className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-700"
               draggable={false}
