@@ -11,8 +11,9 @@ export default function App() {
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search)
       : new URLSearchParams();
-  const modoTV = params.get("tv") === "1";
+  const tvDesdeURL = params.get("tv") === "1";
 
+  const [modoTV, setModoTV] = useState(tvDesdeURL);
   const [ready, setReady] = useState(false);
 
   // Safety timeout: si a los 5s el preloader no terminó, forzamos ready
@@ -21,9 +22,20 @@ export default function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Si es modo TV, mostramos solo el TVBranding (sin preloader ni libro)
+  // Si el modo TV se activa por URL, no mostramos preloader ni libro
   if (modoTV) {
-    return <TVBranding />;
+    return (
+      <>
+        <TVBranding />
+        {/* Botón discreto para volver al catálogo */}
+        <button
+          onClick={() => setModoTV(false)}
+          className="fixed bottom-4 right-4 z-[80] rounded-full border border-[#C9A227] bg-[#4A1215]/90 px-4 py-2 text-xs font-bold text-[#EAE2D6] shadow-lg hover:bg-[#C9A227] hover:text-[#4A1215] transition"
+        >
+          ← Volver al catálogo
+        </button>
+      </>
+    );
   }
 
   return (
@@ -37,6 +49,14 @@ export default function App() {
 
       {/* Preloader encima, se va solo */}
       {!ready && <Preloader onReady={() => setReady(true)} />}
+
+      {/* Botón flotante Modo TV */}
+      <button
+        onClick={() => setModoTV(true)}
+        className="fixed bottom-4 left-4 z-[80] rounded-full border border-[#C9A227] bg-[#4A1215]/90 px-4 py-2 text-xs font-bold text-[#EAE2D6] shadow-lg hover:bg-[#C9A227] hover:text-[#4A1215] transition"
+      >
+        📺 Modo TV
+      </button>
 
       <FloatingStickers />
       <SnowLayer density={220} />
